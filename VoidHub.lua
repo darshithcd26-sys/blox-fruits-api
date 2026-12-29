@@ -1062,7 +1062,7 @@ local Values = {
     ChestSpeed = 160,   -- studs/s, UNCALIBRATED starting guess
     TeleportSpeed = 150,
     ChestWait = 1.5,    -- seconds to wait on a chest before moving on
-    HoverHeight = 8,    -- studs above the enemy, UNCALIBRATED
+    HoverHeight = 14,    -- studs above the enemy, UNCALIBRATED
     AttackDelay = 0.02, -- seconds between attack inputs (faster default)
     QuestTimeout = 4,   -- seconds to wait for the server's QuestUpdate after an accept attempt
     StatWMelee = 34, StatWFruit = 33, StatWDefense = 33, StatWSword = 0, StatWGun = 0, StatMinPoints = 1,
@@ -3131,14 +3131,24 @@ end
 -- and the click stops by itself. (Needs the farm to be standing at the target, which every farm already does.)
 function Hub.hlBootstrap(targetPart)
     local now = os.clock()
-    if now - (Hub.hlBootAt or 0) < 0.6 then return end
+    if now - (Hub.hlBootAt or 0) < 0.35 then return end
     Hub.hlBootAt = now
-    -- never swing arms unless the user explicitly enabled NativeClick
-    if Flags.NativeClick and targetPart and Hub.nativeClick then
-        Hub.hlBootNote = "NativeClick on: sending real clicks until the hit relay learns"
+    Hub.hlBootNote = "auto-learning hit remote…"
+    -- force a real client hit so the namecall hook captures remote + token (no manual punch needed)
+    local ch = getChar and getChar() or nil
+    local tool = ch and ch:FindFirstChildOfClass("Tool")
+    if not tool then
+        local hum = getHum and getHum() or nil
+        local bp = LocalPlayer:FindFirstChildOfClass("Backpack")
+        local pick = bp and (bp:FindFirstChild("Combat") or bp:FindFirstChildOfClass("Tool"))
+        if pick and hum then
+            pcall(function() hum:EquipTool(pick) end)
+            tool = ch and ch:FindFirstChildOfClass("Tool")
+        end
+    end
+    if tool then pcall(tool.Activate, tool) end
+    if targetPart and Hub.nativeClick then
         pcall(Hub.nativeClick, targetPart, true)
-    else
-        Hub.hlBootNote = "waiting for a real hit to learn the remote (punch once by hand, or enable NativeClick)"
     end
 end
 -- returns true when the relay handled the hit (or deliberately skipped this frame)
@@ -3578,13 +3588,18 @@ local function levelStep()
         lastHum = hum or lastHum
         if not (enemy.Parent and hum and hrp and hum.Health > 0 and root) then break end
 
-        -- stand in melee range so Tool:Activate + RegisterAttack actually land
-        local nd = tonumber(Values.NativeDistance) or 5
-        local hoverPos = hrp.Position + Vector3.new(0, math.min(Values.HoverHeight or 6, 4), 0)
-        local flat = Vector3.new(root.Position.X - hrp.Position.X, 0, root.Position.Z - hrp.Position.Z)
-        local dir = flat.Magnitude > 0.1 and flat.Unit or Vector3.new(0, 0, 1)
-        local meleePos = hrp.Position + dir * math.clamp(nd, 3, 8) + Vector3.new(0, 2, 0)
-        local cf = CFrame.lookAt(meleePos, Vector3.new(hrp.Position.X, meleePos.Y, hrp.Position.Z))
+        -- Auto-learn: if hit relay has no token yet, briefly stand close + M1 so the game fires a real hit and the hook learns.
+        -- After learned: hover HIGH and hit with remotes only (no need to punch by hand).
+        local h = Hub.hl
+        local learned = h and h.remote and h.remote.Parent and (h.token or h.ok)
+        local hh = tonumber(Values.HoverHeight) or 10
+        if not learned then
+            hh = 3 -- close only while learning
+        else
+            hh = math.max(hh, 12) -- high once remotes work
+        end
+        local hoverPos = hrp.Position + Vector3.new(0, hh, 0)
+        local cf = Hub.faceFlat(hoverPos, hrp.Position, hrp.CFrame.LookVector)
         local dist = (root.Position - cf.Position).Magnitude
 
         if dist > 150 then
@@ -3592,7 +3607,15 @@ local function levelStep()
         else
             root.CFrame = cf
             root.AssemblyLinearVelocity = Vector3.zero
-            attack(hrp)
+            if not learned then
+                -- force the game to emit a real hit so hlLearn captures remote+token
+                Hub.hlBootstrap(hrp)
+                attack(hrp) -- includes Tool:Activate while learning
+            else
+                -- pure remote at height
+                if Hub.fireRegisterAttack then Hub.fireRegisterAttack() end
+                netAttack(hrp)
+            end
         end
 
         if os.clock() - t0 > 6 and Hub.hitsSince and Hub.hitsSince(t0) == 0 then
