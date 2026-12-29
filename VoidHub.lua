@@ -1015,8 +1015,33 @@ Config.NetPath = { "Modules", "Net" }
 -- UPDATED from your 2026-12-25 Simple Spy log: RegisterAttack:FireServer(0.9, 4) and
 -- RegisterHit:FireServer(part, {}, nil, "485e86d2"). The same string appeared for a gift box and an enemy.
 -- It may be per-session: paste the current one into Combat > "Hit token" if hits stop registering.
-Config.AttackArg = 0.5  -- from your box log: RegisterAttack(0.5, 1..3) then (1, 4)
+-- Exact outgoing cycle from your Simple Spy (Call #1–#10):
+-- (0.5,1) → (0.5,2) → (0.5,3) → (1,4) → repeat
+Config.AttackCombo = {
+    { 0.5, 1 },
+    { 0.5, 2 },
+    { 0.5, 3 },
+    { 1, 4 },
+}
+Config.AttackArg = 0.5
 Config.AttackArg2 = 1
+Hub = Hub or {}
+Hub._atkCombo = 0
+function Hub.fireRegisterAttack()
+    local net = Hub.netAtk
+    if not (net and net.Parent) then
+        local mod = game:GetService("ReplicatedStorage"):FindFirstChild("Modules")
+        local n = mod and mod:FindFirstChild("Net")
+        net = n and n:FindFirstChild("RE/RegisterAttack")
+        Hub.netAtk = net
+    end
+    if not net then return false end
+    local seq = Config.AttackCombo or { { 0.5, 1 }, { 0.5, 2 }, { 0.5, 3 }, { 1, 4 } }
+    Hub._atkCombo = (Hub._atkCombo % #seq) + 1
+    local a = seq[Hub._atkCombo]
+    pcall(net.FireServer, net, a[1], a[2])
+    return true
+end
 -- Level ranges per sea for the mob database filter (RECALLED, derived from the level order of your table).
 Config.SeaLevelRanges = { ["First Sea"] = { 1, 699 }, ["Second Sea"] = { 700, 1499 }, ["Third Sea"] = { 1500, 2600 } }
 
@@ -3247,8 +3272,10 @@ local function netAttack(targetHrp)
         Hub.netAtk = net:FindFirstChild("RE/RegisterAttack")
         Hub.netHit = net:FindFirstChild("RE/RegisterHit")
     end
-    -- same path as level farm: RegisterAttack then forge/RegisterHit (never Tool:Activate)
-    if Hub.netAtk then
+    -- RegisterAttack combo from your Simple Spy, then forge/RegisterHit
+    if Hub.fireRegisterAttack then
+        Hub.fireRegisterAttack()
+    elseif Hub.netAtk then
         pcall(Hub.netAtk.FireServer, Hub.netAtk, Config.AttackArg, Config.AttackArg2)
     end
     if Flags.ForgeHit and Hub.hlForge(targetHrp) then return end
@@ -6021,9 +6048,11 @@ end)()
     local function boxBurst(parts)
         if not parts or #parts == 0 then return end
         ensureNet()
-        comboIdx = comboIdx + 1
-        local step = ((comboIdx - 1) % 4) + 1
-        if Hub.netAtk and Hub.netAtk.Parent then
+        if Hub.fireRegisterAttack then
+            Hub.fireRegisterAttack()
+        elseif Hub.netAtk and Hub.netAtk.Parent then
+            comboIdx = comboIdx + 1
+            local step = ((comboIdx - 1) % 4) + 1
             if step < 4 then
                 pcall(Hub.netAtk.FireServer, Hub.netAtk, 0.5, step)
             else
@@ -6058,9 +6087,11 @@ end)()
     local function fireHit(part)
         holdWeaponSilent()
         ensureNet()
-        if Hub.netAtk and Hub.netAtk.Parent then
+        if Hub.fireRegisterAttack then
+            Hub.fireRegisterAttack()
+        elseif Hub.netAtk and Hub.netAtk.Parent then
             pcall(Hub.netAtk.FireServer, Hub.netAtk, 0.5, 1)
-            pcall(Hub.netAtk.FireServer, Hub.netAtk, Config.AttackArg or 1, Config.AttackArg2 or 4)
+            pcall(Hub.netAtk.FireServer, Hub.netAtk, 1, 4)
         end
         local remote = ensureHitRemote()
         local h = Hub.hl
