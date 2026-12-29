@@ -3164,10 +3164,14 @@ function Hub.hlForge(targetHrp)
     if not h.token then
         if not h.tokenWarned then
             h.tokenWarned = true
-            notify("Hit relay", "Learning the enemy hit token: punch an enemy once by hand, or wait while Void Hub clicks", "warn")
+            notify("Hit relay", "Punch ONE enemy by hand once so the hit token is learned — then AFK works", "warn")
         end
+        -- still send 3-arg hits while waiting for token
+        local str = Hub.hlEncode(h.key or h.seen or 8)
+        local counter = h.counter or 0
+        pcall(function() h.remote:FireServer(str, counter, targetHrp) end)
         Hub.hlBootstrap(targetHrp)
-        return false
+        -- do not return false only — let netAttack also Activate / RegisterHit
     end
     if hum then
         if h.watch == hum then
@@ -3266,23 +3270,48 @@ pcall(function() Hub.hlSeedFromCapture("206", 16221241, 8) end)
 
 local function netAttack(targetHrp)
     if not targetHrp then return end
-    if not Hub.netAtk or not Hub.netAtk.Parent or (not Flags.ForgeHit and (not Hub.netHit or not Hub.netHit.Parent)) then
+    if not Hub.netAtk or not Hub.netAtk.Parent then
         local net = findRemote(Config.NetPath)
-        if not net then return end
-        Hub.netAtk = net:FindFirstChild("RE/RegisterAttack")
-        Hub.netHit = net:FindFirstChild("RE/RegisterHit")
+        if net then
+            Hub.netAtk = net:FindFirstChild("RE/RegisterAttack")
+            Hub.netHit = net:FindFirstChild("RE/RegisterHit") or Hub.netHit
+        end
     end
-    -- RegisterAttack combo from your Simple Spy, then forge/RegisterHit
     if Hub.fireRegisterAttack then
         Hub.fireRegisterAttack()
     elseif Hub.netAtk then
         pcall(Hub.netAtk.FireServer, Hub.netAtk, Config.AttackArg, Config.AttackArg2)
     end
-    if Flags.ForgeHit and Hub.hlForge(targetHrp) then return end
-    if not Hub.netHit then return end
-    local h1, h2, h3, h4 = Config.HitArgs(targetHrp)
-    for _ = 1, 3 do
-        pcall(function() Hub.netHit:FireServer(h1, h2, h3, h4) end)
+    -- forge hit relay (6-arg with token when learned, else still try)
+    if Flags.ForgeHit then
+        pcall(function() Hub.hlForge(targetHrp) end)
+    end
+    -- also fire 3-arg on numbered remote if we have one (box-style; sometimes works)
+    local h = Hub.hl
+    if h and h.remote and h.remote.Parent and targetHrp then
+        local key = h.key or h.seen or 8
+        local str = Hub.hlEncode(key)
+        local counter = h.counter or 0
+        pcall(function() h.remote:FireServer(str, counter, targetHrp) end)
+        if h.token then
+            pcall(function() h.remote:FireServer(str, counter, targetHrp, {}, nil, h.token) end)
+        end
+        -- body parts
+        local model = targetHrp.Parent
+        if model then
+            for _, p in ipairs(model:GetChildren()) do
+                if p:IsA("BasePart") and p.Name:find("Arm") then
+                    pcall(function() h.remote:FireServer(str, counter, p, {}, nil, h.token) end)
+                end
+            end
+        end
+    end
+    -- classic RegisterHit fallback
+    if Hub.netHit and Hub.netHit.Parent then
+        local a, b, c, d = Config.HitArgs(targetHrp)
+        for _ = 1, 2 do
+            pcall(function() Hub.netHit:FireServer(a, b, c, d) end)
+        end
     end
 end
 
@@ -3353,13 +3382,17 @@ local function attack(targetHrp)
     if not ch then return end
 
     local want = Hub.activeWeapon()
+    -- prefer Combat / fighting style when empty weapon field
+    if not want or want == "" then
+        want = Hub.combatStyleName() or "Combat"
+    end
     local tool = ch:FindFirstChildOfClass("Tool")
     if want ~= "" and (not tool or tool.Name ~= want) then
         tool = nil
         local hum = getHum()
         local bp = LocalPlayer:FindFirstChildOfClass("Backpack")
         if bp and hum then
-            local pick = (want ~= "" and bp:FindFirstChild(want)) or bp:FindFirstChildOfClass("Tool")
+            local pick = bp:FindFirstChild(want) or bp:FindFirstChildOfClass("Tool")
             if pick and pick:IsA("Tool") then
                 hum:EquipTool(pick)
                 tool = ch:FindFirstChildOfClass("Tool") or pick
@@ -3368,18 +3401,36 @@ local function attack(targetHrp)
     elseif not tool then
         local hum = getHum()
         local bp = LocalPlayer:FindFirstChildOfClass("Backpack")
-        local pick = bp and bp:FindFirstChildOfClass("Tool")
+        local pick = bp and (bp:FindFirstChild("Combat") or bp:FindFirstChildOfClass("Tool"))
         if pick and hum then
             hum:EquipTool(pick)
             tool = ch:FindFirstChildOfClass("Tool") or pick
         end
     end
 
-    -- remote-only hits: no Tool:Activate (that swings the hands and desyncs the character)
+    -- face target + swing hands so the game's M1 registry can fire real hits
+    if targetHrp and targetHrp.Parent then
+        pcall(function()
+            local root = getRoot()
+            if root then
+                local pos = root.Position
+                root.CFrame = CFrame.lookAt(pos, Vector3.new(targetHrp.Position.X, pos.Y, targetHrp.Position.Z))
+            end
+        end)
+        if tool then
+            pcall(tool.Activate, tool)
+        end
+    end
+
     if Flags.NativeClick and targetHrp then
         Hub.nativeClick(targetHrp)
-    elseif Flags.NetAttack and targetHrp then
+    end
+    if Flags.NetAttack and targetHrp then
         netAttack(targetHrp)
+    elseif targetHrp then
+        -- even if NetAttack toggle off, still try register + forge
+        if Hub.fireRegisterAttack then Hub.fireRegisterAttack() end
+        if Flags.ForgeHit and Hub.hlForge then pcall(Hub.hlForge, targetHrp) end
     end
 end
 Hub.attack = attack
@@ -3527,8 +3578,13 @@ local function levelStep()
         lastHum = hum or lastHum
         if not (enemy.Parent and hum and hrp and hum.Health > 0 and root) then break end
 
-        local hoverPos = hrp.Position + Vector3.new(0, Values.HoverHeight, 0)
-        local cf = Hub.faceFlat(hoverPos, hrp.Position, hrp.CFrame.LookVector)
+        -- stand in melee range so Tool:Activate + RegisterAttack actually land
+        local nd = tonumber(Values.NativeDistance) or 5
+        local hoverPos = hrp.Position + Vector3.new(0, math.min(Values.HoverHeight or 6, 4), 0)
+        local flat = Vector3.new(root.Position.X - hrp.Position.X, 0, root.Position.Z - hrp.Position.Z)
+        local dir = flat.Magnitude > 0.1 and flat.Unit or Vector3.new(0, 0, 1)
+        local meleePos = hrp.Position + dir * math.clamp(nd, 3, 8) + Vector3.new(0, 2, 0)
+        local cf = CFrame.lookAt(meleePos, Vector3.new(hrp.Position.X, meleePos.Y, hrp.Position.Z))
         local dist = (root.Position - cf.Position).Magnitude
 
         if dist > 150 then
@@ -3536,7 +3592,6 @@ local function levelStep()
         else
             root.CFrame = cf
             root.AssemblyLinearVelocity = Vector3.zero
-            -- ultra-fast: hit every frame while locked on target
             attack(hrp)
         end
 
