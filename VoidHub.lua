@@ -10,7 +10,7 @@ if not (function()
     local LIB_URL = "https://secure.pandauth" .. ".com/pv4/lib"
 
     -- ============================================================
-    -- PALETTE — matches the Void Hub website
+    -- PALETTE - matches the Void Hub website
     -- ============================================================
     local C = {
         bg        = Color3.fromRGB(6, 7, 10),
@@ -33,7 +33,7 @@ if not (function()
     }
 
     -- ============================================================
-    -- EASING — expo-out feel (same as website)
+    -- EASING - expo-out feel (same as website)
     -- ============================================================
     local function eo(t) return TweenInfo.new(t, Enum.EasingStyle.Quint, Enum.EasingDirection.Out) end
     local function si(t) return TweenInfo.new(t, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut) end
@@ -265,7 +265,7 @@ if not (function()
         closeIcon.Font = Enum.Font.GothamBold
         closeIcon.TextSize = 15
         closeIcon.TextColor3 = C.muted
-        closeIcon.Text = "×"
+        closeIcon.Text = "\195\151"
         closeIcon.TextTransparency = 1
         closeIcon.Parent = close
 
@@ -513,65 +513,137 @@ if not (function()
         footer.Parent = card
 
         -- ============================================================
-        -- INTRO SEQUENCE — staggered reveals
+        -- INTRO SEQUENCE - staggered reveals
         -- ============================================================
-        local spring = function(t) return TweenInfo.new(t, Enum.EasingStyle.Back, Enum.EasingDirection.Out) end
-        local snap = function(t) return TweenInfo.new(t, Enum.EasingStyle.Quint, Enum.EasingDirection.Out) end
-        local soft = function(t) return TweenInfo.new(t, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut) end
-
         local function playIntro()
-            tw(backdrop, snap(0.65), { BackgroundTransparency = 0.28 })
-            task.wait(0.1)
-            cardScale.Scale = 0.72
-            tw(card, snap(0.55), { BackgroundTransparency = 0 })
-            tw(cardScale, spring(0.75), { Scale = 1 })
-            tw(cardStroke, snap(0.45), { Transparency = 0 })
-            task.wait(0.2)
-            topBar.Size = UDim2.new(0, 0, 0, 3)
-            tw(topBar, spring(0.65), { Size = UDim2.new(1, 0, 0, 3) })
+            -- Backdrop fade
+            tw(backdrop, eo(0.5), {BackgroundTransparency = 0.4})
             task.wait(0.08)
-            tw(badge, spring(0.45), { BackgroundTransparency = 0 })
-            tw(badgeStroke, snap(0.4), { Transparency = 0 })
-            tw(badgeDot, spring(0.45), { BackgroundTransparency = 0 })
-            tw(badgeText, snap(0.4), { TextTransparency = 0 })
-            for i, eb in ipairs(extraBadges) do
-                task.delay(0.06 * i, function()
-                    if not eb.frame.Parent then return end
-                    tw(eb.frame, spring(0.45), { BackgroundTransparency = 0 })
-                    tw(eb.stroke, snap(0.4), { Transparency = 0 })
-                    tw(eb.dot, spring(0.45), { BackgroundTransparency = 0 })
-                    tw(eb.label, snap(0.4), { TextTransparency = 0 })
-                end)
+
+            -- Card scale + fade + stroke
+            tw(card, eo(0.7), {BackgroundTransparency = 0})
+            tw(cardScale, eo(0.9), {Scale = 1})
+            tw(cardStroke, eo(0.5), {Transparency = 0})
+            task.wait(0.18)
+
+            -- Top accent bar expands from center
+            tw(topBar, eo(0.9), {Size = UDim2.new(1, 0, 0, 3)})
+            task.wait(0.08)
+
+            -- Badge + close
+            tw(badge, eo(0.5), {BackgroundTransparency = 0})
+            tw(badgeStroke, eo(0.5), {Transparency = 0})
+            tw(badgeDot, eo(0.5), {BackgroundTransparency = 0})
+            tw(badgeText, eo(0.5), {TextTransparency = 0})
+            for _, eb in ipairs(extraBadges) do
+                tw(eb.frame, eo(0.5), {BackgroundTransparency = 0})
+                tw(eb.stroke, eo(0.5), {Transparency = 0})
+                tw(eb.dot, eo(0.5), {BackgroundTransparency = 0})
+                tw(eb.label, eo(0.5), {TextTransparency = 0})
             end
-            tw(close, spring(0.4), { BackgroundTransparency = 0 })
-            tw(closeStroke, snap(0.35), { Transparency = 0 })
-            tw(closeIcon, snap(0.35), { TextTransparency = 0 })
-            task.wait(0.22)
-            title.Position = UDim2.new(0, 22, 0, 78)
-            tw(title, spring(0.55), { TextTransparency = 0, Position = UDim2.new(0, 22, 0, 64) })
-            tw(keyIcon, snap(0.5), { ImageTransparency = 0 })
+            tw(close, eo(0.5), {BackgroundTransparency = 0})
+            tw(closeStroke, eo(0.5), {Transparency = 0})
+            tw(closeIcon, eo(0.5), {TextTransparency = 0})
             task.wait(0.1)
-            subtitle.Position = UDim2.new(0, 22, 0, 108)
-            tw(subtitle, soft(0.5), { TextTransparency = 0, Position = UDim2.new(0, 22, 0, 94) })
+
+            -- Title slides up
+            title.Position = UDim2.new(0, 22, 0, 74)
+            tw(title, eo(0.6), {TextTransparency = 0, Position = UDim2.new(0, 22, 0, 64)})
+            tw(keyIcon, eo(0.6), {ImageTransparency = 0})
             task.wait(0.08)
+
+            -- Subtitle slides up
+            subtitle.Position = UDim2.new(0, 22, 0, 104)
+            tw(subtitle, eo(0.6), {TextTransparency = 0, Position = UDim2.new(0, 22, 0, 94)})
+            task.wait(0.08)
+
+            -- Input
             input.Position = UDim2.new(0, 22, 0, 138)
-            tw(input, spring(0.5), { BackgroundTransparency = 0, Position = UDim2.new(0, 22, 0, 128) })
-            tw(inputStroke, snap(0.4), { Transparency = 0 })
+            tw(input, eo(0.6), {BackgroundTransparency = 0, Position = UDim2.new(0, 22, 0, 128)})
+            tw(inputStroke, eo(0.5), {Transparency = 0})
             task.wait(0.08)
-            verifyBtn.Position = UDim2.new(0, 22, 0, 210)
-            getBtn.Position = UDim2.new(0.5, 5, 0, 210)
-            tw(verifyBtn, spring(0.55), { BackgroundTransparency = 0, Position = UDim2.new(0, 22, 0, 186) })
-            tw(verifyLabel, snap(0.4), { TextTransparency = 0 })
-            task.delay(0.07, function()
-                if not getBtn.Parent then return end
-                tw(getBtn, spring(0.55), { BackgroundTransparency = 0, Position = UDim2.new(0.5, 5, 0, 186) })
-                tw(getStroke, snap(0.4), { Transparency = 0 })
-                tw(getLabel, snap(0.4), { TextTransparency = 0 })
-            end)
-            task.wait(0.2)
-            tw(hint, soft(0.4), { TextTransparency = 0 })
-            if footer then tw(footer, soft(0.45), { TextTransparency = 0 }) end
+
+            -- Verify button
+            verifyBtn.Position = UDim2.new(0, 22, 0, 196)
+            tw(verifyBtn, eo(0.6), {BackgroundTransparency = 0, Position = UDim2.new(0, 22, 0, 186)})
+            tw(verifyLabel, eo(0.5), {TextTransparency = 0})
+
+            -- Get button
+            getBtn.Position = UDim2.new(0.5, 5, 0, 196)
+            tw(getBtn, eo(0.6), {BackgroundTransparency = 0, Position = UDim2.new(0.5, 5, 0, 186)})
+            tw(getStroke, eo(0.5), {Transparency = 0})
+            tw(getLabel, eo(0.5), {TextTransparency = 0})
+            task.wait(0.1)
+
+            -- Hint placeholder
+            tw(hint, eo(0.5), {TextTransparency = 0})
+            task.wait(0.08)
+
+            discBtn.Visible = true
+
+            -- Footer
+            tw(footer, eo(0.6), {TextTransparency = 0})
         end
+
+        -- Pulse the badge dot infinitely
+        task.spawn(function()
+            while screen.Parent do
+                local t1 = tw(badgeDot, si(0.9), {BackgroundTransparency = 0.5})
+                for _, eb in ipairs(extraBadges) do tw(eb.dot, si(0.9), {BackgroundTransparency = 0.5}) end
+                t1.Completed:Wait()
+                if not screen.Parent then break end
+                local t2 = tw(badgeDot, si(0.9), {BackgroundTransparency = 0})
+                for _, eb in ipairs(extraBadges) do tw(eb.dot, si(0.9), {BackgroundTransparency = 0}) end
+                t2.Completed:Wait()
+            end
+        end)
+
+        -- ============================================================
+        -- INTERACTIONS
+        -- ============================================================
+        -- Close button hover
+        close.MouseEnter:Connect(function()
+            tw(closeScale, eo(0.25), {Scale = 1.1})
+            tw(closeIcon, eo(0.25), {TextColor3 = C.text})
+        end)
+        close.MouseLeave:Connect(function()
+            tw(closeScale, eo(0.25), {Scale = 1})
+            tw(closeIcon, eo(0.25), {TextColor3 = C.muted})
+        end)
+
+        -- Input focus glow
+        input.Focused:Connect(function()
+            tw(inputStroke, eo(0.35), {Color = C.accent, Thickness = 1.5})
+        end)
+        input.FocusLost:Connect(function()
+            tw(inputStroke, eo(0.35), {Color = C.border, Thickness = 1})
+        end)
+
+        -- Verify button hover
+        verifyBtn.MouseEnter:Connect(function()
+            tw(verifyScale, eo(0.25), {Scale = 1.03})
+        end)
+        verifyBtn.MouseLeave:Connect(function()
+            tw(verifyScale, eo(0.25), {Scale = 1})
+        end)
+
+        -- Get Key hover
+        getBtn.MouseEnter:Connect(function()
+            tw(getScale, eo(0.25), {Scale = 1.03})
+            tw(getStroke, eo(0.25), {Color = C.accent})
+            tw(getLabel, eo(0.25), {TextColor3 = C.text})
+        end)
+        getBtn.MouseLeave:Connect(function()
+            tw(getScale, eo(0.25), {Scale = 1})
+            tw(getStroke, eo(0.25), {Color = C.border2})
+            tw(getLabel, eo(0.25), {TextColor3 = C.text})
+        end)
+
+        -- ============================================================
+        -- BUSINESS LOGIC
+        -- ============================================================
+        local cancelled = false
+        local checking = false
 
         local function setHint(text, color)
             hint.Text = text
@@ -669,27 +741,25 @@ if not (function()
     return true
 end)() then return end
 
---[[
-    VOID HUB  v1.0.0  (Blox Fruits)
-    Single file, own UI, no external loadstrings.
-
-    PROVENANCE OF GAME DATA (everything else is standard Roblox API):
-      from your logs/dumps  : Workspace.Enemies, Workspace.ChestModels, Workspace.NPCs,
-                              Workspace._WorldOrigin/EnemySpawns (parts "<Enemy> [Lv. N]"),
-                              Workspace.Characters, ReplicatedStorage.Remotes.QuestUpdate (shape below),
-                              Remotes.Chest (server -> client, args: chest Instance, boolean),
-                              Remotes.CommF_ exists as a RemoteFunction.
-      QuestUpdate first arg : { InternalQuestName, Info = { Name, Task = {[enemy]=count}, LevelReq, Reward },
-                                Progress = {[enemy]=count}, TimeStarted (unix), UID }
-      RECALLED, UNVERIFIED  : the quest-accept call  CommF_:InvokeServer("StartQuest", <InternalQuestName>, <index>)
-                              and the PlaceId -> sea names. Both are labelled where used. Quest accept is
-                              verified at runtime (the server must answer with a matching QuestUpdate) and
-                              switches itself off after repeated failures. Override: Config.QuestAccept.
-      UNVERIFIED IN GAME    : that touching a chest collects it, that Tool:Activate / a synthetic click damages
-                              enemies, that CFrame tweening is accepted, hover height / speeds (uncalibrated).
-
-    Menu key: RightShift (rebindable in Settings). The round "V" button also toggles the window.
-]]
+--     VOID HUB  v1.0.0  (Blox Fruits)
+--     Single file, own UI, no external loadstrings.
+--
+--     PROVENANCE OF GAME DATA (everything else is standard Roblox API):
+--       from your logs/dumps  : Workspace.Enemies, Workspace.ChestModels, Workspace.NPCs,
+--                               Workspace._WorldOrigin/EnemySpawns (parts "<Enemy> [Lv. N]"),
+--                               Workspace.Characters, ReplicatedStorage.Remotes.QuestUpdate (shape below),
+--                               Remotes.Chest (server -> client, args: chest Instance, boolean),
+--                               Remotes.CommF_ exists as a RemoteFunction.
+--       QuestUpdate first arg : { InternalQuestName, Info = { Name, Task = {[enemy]=count}, LevelReq, Reward },
+--                                 Progress = {[enemy]=count}, TimeStarted (unix), UID }
+--       RECALLED, UNVERIFIED  : the quest-accept call  CommF_:InvokeServer("StartQuest", <InternalQuestName>, <index>)
+--                               and the PlaceId -> sea names. Both are labelled where used. Quest accept is
+--                               verified at runtime (the server must answer with a matching QuestUpdate) and
+--                               switches itself off after repeated failures. Override: Config.QuestAccept.
+--       UNVERIFIED IN GAME    : that touching a chest collects it, that Tool:Activate / a synthetic click damages
+--                               enemies, that CFrame tweening is accepted, hover height / speeds (uncalibrated).
+--
+--     Menu key: RightShift (rebindable in Settings). The round "V" button also toggles the window.
 
 if not game:IsLoaded() then
     game.Loaded:Wait()
@@ -722,7 +792,7 @@ for _, key in ipairs({ "__VOIDHUB", "__BFHUB" }) do
     end
 end
 
-local Hub = { Running = true, Unlocked = true, IconImage = "rbxassetid://81574000840373", Name = "Void Hub", Version = "1.1.2" }
+local Hub = { Running = true, Unlocked = true, IconImage = "rbxassetid://81574000840373", Name = "Void Hub", Version = "1.1.4" }
 function Hub.applyIcon(img, onFail, source)
     -- Try the asset id, then the Roblox thumbnail of the same asset; call onFail if neither loads.
     local main = source or Hub.IconImage
@@ -832,7 +902,7 @@ local container = getContainer()
 local function httpGet(url)
     local ok, res = pcall(function() return game:HttpGet(url) end)
     if ok and type(res) == "string" then return res end
-    local req = (syn and syn.request) or http_request or request or (http and http.request)
+    local req = (genv.syn and genv.syn.request) or http_request or request or (http and http.request)
     if req then
         local ok2, r = pcall(req, { Url = url, Method = "GET" })
         if ok2 and type(r) == "table" and type(r.Body) == "string" then return r.Body end
@@ -982,9 +1052,9 @@ Config.Islands = {
     { name = "Tiki Outpost", pos = Vector3.new(-16220,9,440) },
 }
 Config.RaidMasters = {
-    { sea = "Sea 1", name = "Raid Master · Sea 1", pos = Vector3.new(-6438,250,-4502) },
-    { sea = "Sea 2", name = "Raid Master · Sea 2", pos = Vector3.new(-5059,315,-2940) },
-    { sea = "Sea 3", name = "Raid Master · Sea 3", pos = Vector3.new(-5059,315,-2940) },
+    { sea = "Sea 1", name = "Raid Master \194\183 Sea 1", pos = Vector3.new(-6438,250,-4502) },
+    { sea = "Sea 2", name = "Raid Master \194\183 Sea 2", pos = Vector3.new(-5059,315,-2940) },
+    { sea = "Sea 3", name = "Raid Master \194\183 Sea 3", pos = Vector3.new(-5059,315,-2940) },
 }
 Config.BossKeywords = {
     "boss","Boss","Diamond","Jeremy","Orbitus","Smoke Admiral","Tide Keeper",
@@ -1015,33 +1085,8 @@ Config.NetPath = { "Modules", "Net" }
 -- UPDATED from your 2026-12-25 Simple Spy log: RegisterAttack:FireServer(0.9, 4) and
 -- RegisterHit:FireServer(part, {}, nil, "485e86d2"). The same string appeared for a gift box and an enemy.
 -- It may be per-session: paste the current one into Combat > "Hit token" if hits stop registering.
--- Exact outgoing cycle from your Simple Spy (Call #1–#10):
--- (0.5,1) → (0.5,2) → (0.5,3) → (1,4) → repeat
-Config.AttackCombo = {
-    { 0.5, 1 },
-    { 0.5, 2 },
-    { 0.5, 3 },
-    { 1, 4 },
-}
-Config.AttackArg = 0.5
-Config.AttackArg2 = 1
-Hub = Hub or {}
-Hub._atkCombo = 0
-function Hub.fireRegisterAttack()
-    local net = Hub.netAtk
-    if not (net and net.Parent) then
-        local mod = game:GetService("ReplicatedStorage"):FindFirstChild("Modules")
-        local n = mod and mod:FindFirstChild("Net")
-        net = n and n:FindFirstChild("RE/RegisterAttack")
-        Hub.netAtk = net
-    end
-    if not net then return false end
-    local seq = Config.AttackCombo or { { 0.5, 1 }, { 0.5, 2 }, { 0.5, 3 }, { 1, 4 } }
-    Hub._atkCombo = (Hub._atkCombo % #seq) + 1
-    local a = seq[Hub._atkCombo]
-    pcall(net.FireServer, net, a[1], a[2])
-    return true
-end
+Config.AttackArg = 1   -- from your latest capture: RegisterAttack:FireServer(1, 4) (it was 0.9 before)
+Config.AttackArg2 = 4
 -- Level ranges per sea for the mob database filter (RECALLED, derived from the level order of your table).
 Config.SeaLevelRanges = { ["First Sea"] = { 1, 699 }, ["Second Sea"] = { 700, 1499 }, ["Third Sea"] = { 1500, 2600 } }
 
@@ -1049,20 +1094,20 @@ local Flags = {
     Speed = false, Jump = false, InfJump = false, Noclip = false, Fly = false, FlyControlled = false,
     PlayerESP = false, FruitESP = false, ChestESP = false, EnemyESP = false, Fullbright = false,
     AntiAFK = true, AutoClick = false, Notifications = true, InstantTP = false,
-    LevelFarm = false, AutoQuest = true, ChestFarm = false, Teleporting = false,
+    LevelFarm = false, AutoQuest = true, CancelWrongQuest = true, ChestFarm = false, Teleporting = false,
     NearestFarm = false, FruitSniper = false, FruitAutoStore = true, FruitAutoHop = false, BringFruit = false,
     AutoBuso = false, AutoKen = false, WalkOnWater = false, WhiteScreen = false, NoFog = false, PerfMode = false,
-    MobDB = true, NativeClick = false, ForgeHit = true, NetAttack = true, AutoFish = false, CodesReset = false, AutoStats = false, DungeonFarm = false, DungeonCards = false, DungeonAutoEnter = false, ChatSpam = false, CandyFarm = false, CandyBoxes = true, CandyKill = true, CandyAnyEnemy = false, CandyStyle = true, CandyMulti = false, CandyScan = false, DungeonCombat = true, KrampusAuto = false, PvpFarm = false, PvpSkipTeam = true, MatFarm = false, RaidCombat = true, RaidAvoidLava = true,
+    MobDB = true, NativeClick = false, ForgeHit = true, HandsFallback = false, GameEquip = true, NetAttack = true, AutoFish = false, CodesReset = false, AutoStats = false, DungeonFarm = false, DungeonCards = false, DungeonAutoEnter = false, ChatSpam = false, CandyFarm = false, CandyBoxes = true, CandyKill = true, CandyAnyEnemy = false, CandyStyle = true, CandyMulti = false, CandyScan = false, DungeonCombat = true, KrampusAuto = false, PvpFarm = false, PvpSkipTeam = true, MatFarm = false, RaidCombat = true, RaidAvoidLava = true,
     RaidFarm = false, KatFarm = false,
 }
 
 local Values = {
-    Speed = 50, Jump = 80, FlySpeed = 80, ESPDistance = 5000, ClickDelay = 0.1, NativeDistance = 3, RelayDelay = 0.02, RelayHits = 4, RelayRefresh = 3,
+    Speed = 50, Jump = 80, FlySpeed = 80, ESPDistance = 5000, ClickDelay = 0.05, NativeDistance = 3, RelayDelay = 0.01, RelayHits = 10, CounterStep = 0,
     LevelSpeed = 150,   -- studs/s, UNCALIBRATED starting guess
     ChestSpeed = 160,   -- studs/s, UNCALIBRATED starting guess
     TeleportSpeed = 150,
     ChestWait = 1.5,    -- seconds to wait on a chest before moving on
-    HoverHeight = 14,    -- studs above the enemy, UNCALIBRATED
+    HoverHeight = 8,    -- studs above the enemy, UNCALIBRATED
     AttackDelay = 0.02, -- seconds between attack inputs (faster default)
     QuestTimeout = 4,   -- seconds to wait for the server's QuestUpdate after an accept attempt
     StatWMelee = 34, StatWFruit = 33, StatWDefense = 33, StatWSword = 0, StatWGun = 0, StatMinPoints = 1,
@@ -1072,7 +1117,7 @@ local Values = {
     RaidRange = 20000, RaidAvoidRadius = 18, ChestRange = 20000, BringEnemyRange = 400, BringDown = 6,
     MatChoice = "Magma Ore", MatCustom = "", MatRange = 20000,
     KatMode = "Cake Land enemies", KatCustom = "", KatRange = 30000,
-    HitToken = "485e86d2", CandyRange = 30000, CandyDistance = 3.5, CandyBoxDelay = 0, CandyHeight = 3, CandyEnemyNames = "",
+    HitToken = "485e86d2", CandyRange = 30000, CandyDistance = 3.5, CandyBoxDelay = 0, CandyHeight = 6, CandyEnemyNames = "",
     CombatStyle = "", PvpMode = "Nearest", PvpPick = "", PvpIgnore = "", PvpStand = "Above", PvpHeight = 6, PvpDistance = 4, PvpRange = 600,
     FishCastDelay = 2, FishReelDelay = 0.6, FishTimeout = 45,
     FarmRange = 1500, StandMode = "Above", StandDistance = 5, NearestName = "", FruitSpeed = 160, FruitRange = 20000,
@@ -1206,32 +1251,15 @@ local function stroke(inst, color, thickness)
     return create("UIStroke", { Color = color or Theme.Stroke, Thickness = thickness or 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, inst)
 end
 
-local function tween(inst, props, t, style, dir)
-    if not inst or not inst.Parent then return nil end
-    local ok, tw = pcall(function()
-        local info = TweenInfo.new(
-            t or 0.18,
-            style or Enum.EasingStyle.Quint,
-            dir or Enum.EasingDirection.Out
-        )
-        local twn = TweenService:Create(inst, info, props)
-        twn:Play()
-        return twn
-    end)
-    return ok and tw or nil
-end
-local function tweenSpring(inst, props, t)
-    return tween(inst, props, t or 0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-end
-local function tweenSoft(inst, props, t)
-    return tween(inst, props, t or 0.28, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+local function tween(inst, props, t)
+    TweenService:Create(inst, TweenInfo.new(t or 0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), props):Play()
 end
 
 local gui = create("ScreenGui", {
     Name = randName(), ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
     DisplayOrder = 999, IgnoreGuiInset = true,
 })
-pcall(function() if syn and syn.protect_gui then syn.protect_gui(gui) end end)
+pcall(function() if genv.syn and genv.syn.protect_gui then genv.syn.protect_gui(gui) end end)
 gui.Parent = container
 track(gui)
 
@@ -1240,40 +1268,10 @@ local WIN_W, WIN_H, TITLE_H, TAB_H = 600, 340, 44, 26
 local win = create("Frame", {
     Name = "Window", Size = UDim2.fromOffset(WIN_W, WIN_H), AnchorPoint = Vector2.new(0.5, 0),
     Position = UDim2.new(0.5, 0, 0.5, -WIN_H / 2), BackgroundColor3 = Theme.Panel, BorderSizePixel = 0,
-    Visible = false,
 }, gui)
 corner(win, 14)
 Hub.winStroke = stroke(win, Theme.Stroke, 1)
-local winStroke = Hub.winStroke
 local uiScale = create("UIScale", {}, win)
-local winPop = create("UIScale", { Scale = 0.92 }, win)
-local winOpen = false
-local function setWindowOpen(on, instant)
-    on = on and true or false
-    if winOpen == on and not instant then return end
-    winOpen = on
-    if instant then
-        win.Visible = on
-        winPop.Scale = on and 1 or 0.92
-        return
-    end
-    if on then
-        win.Visible = true
-        winPop.Scale = 0.88
-        tweenSpring(winPop, { Scale = 1 }, 0.38)
-        if winStroke then
-            tween(winStroke, { Thickness = 1.6 }, 0.18)
-            task.delay(0.2, function()
-                if winOpen and winStroke then tween(winStroke, { Thickness = 1 }, 0.25) end
-            end)
-        end
-    else
-        tween(winPop, { Scale = 0.9 }, 0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-        task.delay(0.14, function()
-            if not winOpen then win.Visible = false end
-        end)
-    end
-end
 
 local function fitScale()
     local cam = Workspace.CurrentCamera
@@ -1311,7 +1309,7 @@ onAccent(function()
 end)
 create("TextLabel", {
     Size = UDim2.fromOffset(320, 12), Position = UDim2.fromOffset(48, 26), BackgroundTransparency = 1,
-    Text = "Blox Fruits  ·  v" .. Hub.Version .. "  ·  " .. os.date("%A"), TextColor3 = Theme.Sub, Font = Enum.Font.Gotham, TextSize = 10,
+    Text = "Blox Fruits  \194\183  v" .. Hub.Version .. "  \194\183  " .. os.date("%A"), TextColor3 = Theme.Sub, Font = Enum.Font.Gotham, TextSize = 10,
     TextXAlignment = Enum.TextXAlignment.Left,
 }, titleBar)
 
@@ -1428,11 +1426,10 @@ local function notify(title, text, kind)
             TextWrapped = true, LayoutOrder = 2,
         }, col)
     end
-    cg.GroupTransparency = 1
-    tween(cg, { GroupTransparency = 0 }, 0.28, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+    tween(cg, { GroupTransparency = 0 }, 0.2)
     task.delay(4.5, function()
         if cg.Parent then
-            tween(cg, { GroupTransparency = 1 }, 0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+            tween(cg, { GroupTransparency = 1 }, 0.25)
             task.delay(0.3, function() if cg.Parent then cg:Destroy() end end)
         end
     end)
@@ -1446,27 +1443,15 @@ local tabs = {}
 local activeTab
 
 local function selectTab(tab)
-    if not tab or activeTab == tab then return end
     if activeTab then
-        local prev = activeTab
-        prev.bar.Visible = false
-        pcall(function() prev.label.TextColor3 = Theme.Sub end)
-        local pg = prev.page
-        local sc = pg:FindFirstChildOfClass("UIScale") or create("UIScale", { Scale = 1 }, pg)
-        tween(sc, { Scale = 0.98 }, 0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-        task.delay(0.08, function()
-            if activeTab ~= prev then pg.Visible = false end
-        end)
+        activeTab.page.Visible = false
+        activeTab.bar.Visible = false
+        activeTab.label.TextColor3 = Theme.Sub
     end
     activeTab = tab
     tab.page.Visible = true
-    local sc = tab.page:FindFirstChildOfClass("UIScale") or create("UIScale", { Scale = 0.97 }, tab.page)
-    sc.Scale = 0.97
-    tweenSpring(sc, { Scale = 1 }, 0.28)
     tab.bar.Visible = true
-    tab.bar.Size = UDim2.new(0, 0, 0, 2)
-    tweenSpring(tab.bar, { Size = UDim2.new(1, 0, 0, 2) }, 0.3)
-    pcall(function() tab.label.TextColor3 = Theme.Text end)
+    tab.label.TextColor3 = Theme.Text
     pcall(function()
         local x = tab.btn.AbsolutePosition.X - sidebar.AbsolutePosition.X + sidebar.CanvasPosition.X
         sidebar.CanvasPosition = Vector2.new(math.max(0, x - 40), 0)
@@ -1597,8 +1582,8 @@ function Page:Toggle(opt)
         local pos = on and UDim2.fromOffset(20, 2) or UDim2.fromOffset(2, 2)
         local col = on and Theme.Accent or Theme.Stroke
         if animate then
-            tweenSpring(knob, { Position = pos }, 0.28)
-            tween(pill, { BackgroundColor3 = col }, 0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+            tween(knob, { Position = pos }, 0.12)
+            tween(pill, { BackgroundColor3 = col }, 0.12)
         else
             knob.Position = pos
             pill.BackgroundColor3 = col
@@ -1622,8 +1607,8 @@ function Page:Toggle(opt)
     if opt.onChange then table.insert(shared.handlers, opt.onChange) end
     local control = shared
     hit.MouseButton1Click:Connect(function() control.Set(not Flags[opt.flag]) end)
-    hit.MouseEnter:Connect(function() tween(card, { BackgroundColor3 = Theme.CardHover }, 0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out) end)
-    hit.MouseLeave:Connect(function() tween(card, { BackgroundColor3 = Theme.Card }, 0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out) end)
+    hit.MouseEnter:Connect(function() tween(card, { BackgroundColor3 = Theme.CardHover }, 0.1) end)
+    hit.MouseLeave:Connect(function() tween(card, { BackgroundColor3 = Theme.Card }, 0.1) end)
     onAccent(function() render(false) end)
     return control
 end
@@ -1873,21 +1858,6 @@ function Page:Keybind(opt)
                 end
                 btn.Text = ToggleKey.Name
                 footer.Text = "Menu key: " .. ToggleKey.Name
-
-task.spawn(function()
-    while Hub.Running do
-        if launcherStroke and launcherStroke.Parent then
-            pcall(function() tweenSoft(launcherStroke, { Thickness = 3 }, 0.9) end)
-            task.wait(0.9)
-            if not Hub.Running then break end
-            pcall(function() tweenSoft(launcherStroke, { Thickness = 2 }, 0.9) end)
-            task.wait(0.9)
-        else
-            task.wait(1)
-        end
-    end
-end)
-
                 listening = false
                 conn:Disconnect()
             end
@@ -1955,15 +1925,11 @@ end
 -- Window controls
 local minimized = false
 local function setMinimized(v)
-    minimized = v and true or false
-    if minimized then
-        tween(win, { Size = UDim2.fromOffset(WIN_W, TITLE_H) }, 0.28, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-        task.delay(0.12, function()
-            if minimized then body.Visible = false end
-        end)
-    else
-        body.Visible = true
-        tweenSpring(win, { Size = UDim2.fromOffset(WIN_W, WIN_H) }, 0.35)
+    minimized = v
+    if v then body.Visible = false end
+    tween(win, { Size = UDim2.fromOffset(WIN_W, v and TITLE_H or WIN_H) }, 0.18)
+    if not v then
+        task.delay(0.12, function() if not minimized then body.Visible = true end end)
     end
 end
 minBtn.MouseButton1Click:Connect(function() setMinimized(not minimized) end)
@@ -1996,7 +1962,7 @@ end)
 -- Watermark on every tab: only the bull, on a transparent PNG (white background removed), centered and faint.
 -- The PNG is embedded below, written to a file and loaded with getcustomasset. If the executor has no
 -- writefile/getcustomasset, no watermark is shown at all (no square background either).
-;(function()
+do (function()
     if type(writefile) ~= "function" or type(getcustomasset) ~= "function" then return end
     local parts = {
         "iVBORw0KGgoAAAANSUhEUgAAASwAAACNCAYAAAANSkeKAABdXUlEQVR42u2dd5xcV3n+v+85907bpt4sy7ZwF27I2KYY2WCMwfRkRTUlgEkIhNBJ8oOVCBASQsAQCHYgEDpaQsfYNCFwwcYyrrJxV+9l68zcct7f",
@@ -2238,7 +2204,7 @@ end)
         Size = UDim2.fromOffset(78, 37), BackgroundTransparency = 1, Image = asset, ScaleType = Enum.ScaleType.Fit,
         ImageTransparency = 0.8, BorderSizePixel = 0, ZIndex = 1, Active = false,
     }, titleBar)
-end)()
+end)() end
 
 -- Draggable launcher: a press that moves less than 6 px is a click (toggle the menu), otherwise it drags.
 do
@@ -2266,14 +2232,14 @@ do
         if not dragging then return end
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             dragging = false
-            if not moved and Hub.Unlocked then setWindowOpen(not winOpen) end
+            if not moved and Hub.Unlocked then win.Visible = not win.Visible end
         end
     end))
 end
 
 track(UserInputService.InputBegan:Connect(function(input, processed)
     if processed then return end
-    if input.KeyCode == ToggleKey and Hub.Unlocked then setWindowOpen(not winOpen) end
+    if input.KeyCode == ToggleKey and Hub.Unlocked then win.Visible = not win.Visible end
 end))
 footer.Text = "Menu key: " .. ToggleKey.Name
 
@@ -2374,7 +2340,7 @@ local function applyFullbright()
     end
     Lighting.Brightness = 2
     Lighting.ClockTime = 14
-    Lighting.FogEnd = 1e6
+    Lighting.FogEnd = 1000000
     Lighting.GlobalShadows = false
     Lighting.Ambient = Color3.fromRGB(178, 178, 178)
     Lighting.OutdoorAmbient = Color3.fromRGB(178, 178, 178)
@@ -2608,7 +2574,7 @@ end)
 
 ----------------------------------------------------------------------
 -- Travel (shared by farms and teleports)
--- Stepped Heartbeat move — same arrival rules, no TweenService cost.
+-- Stepped Heartbeat move - same arrival rules, no TweenService cost.
 ----------------------------------------------------------------------
 local function travel(cf, alive, speed)
     local root = getRoot()
@@ -2759,7 +2725,7 @@ Hub.cwp, Hub.cwpIdx = nil, 1
 local function chestStep()
     local chest, part = nearestChest()
     if not chest or not part then
-        -- no chests streamed yet — fly full map via island waypoints so they load in
+        -- no chests streamed yet - fly full map via island waypoints so they load in
         if not Hub.cwp or #Hub.cwp == 0 then
             Hub.cwp = Hub.chestWaypoints()
             Hub.cwpIdx = 1
@@ -2851,7 +2817,7 @@ local function parseVec(s)
     return nil
 end
 
--- Highest-level entry of your mob database at or below `level`, limited to the current sea's level range.
+-- Highest-level entry of your mob database at or below 'level', limited to the current sea's level range.
 local function dbEntryForLevel(level, sea)
     local range = sea and Config.SeaLevelRanges[sea]
     local best
@@ -2870,12 +2836,13 @@ local function dbIndexFor(internal, name)
 end
 
 local function playerLevel()
-    if Values.PlayerLevel > 0 then return Values.PlayerLevel, "manual" end
+    -- the game's own level always wins; the manual value is only a fallback (a forgotten manual 304 sent a level 28 player to the wrong sea)
     for _, folderName in ipairs({ "Data", "leaderstats" }) do
         local f = LocalPlayer:FindFirstChild(folderName)
         local v = f and f:FindFirstChild("Level")
         if v and v:IsA("ValueBase") and tonumber(v.Value) then return tonumber(v.Value), "Level value" end
     end
+    if Values.PlayerLevel > 0 then return Values.PlayerLevel, "manual" end
     return nil, "level not found"
 end
 
@@ -3085,6 +3052,9 @@ function Hub.hlLearn(self, ...)
     local key = Hub.hlXor(str:byte(1), Hub.HL_TARGET:byte(1))
     if Hub.hlEncode(key) ~= str then return end
     local h = Hub.hl
+    if h.counter and h.counter ~= counter and h.lastLearn then
+        h.counterNote = string.format("counter %+d in %.1fs", counter - h.counter, os.clock() - h.lastLearn)
+    end
     local fresh = h.remote ~= self or (token ~= nil and h.token ~= token)
     h.remote, h.counter, h.seen = self, counter, key
     if token ~= nil then h.token = token end
@@ -3093,7 +3063,7 @@ function Hub.hlLearn(self, ...)
     h.boxSince, h.boxTried = os.clock(), 0
     if fresh then
         h.tried = 0
-        h.learnedNote = "learned " .. (self.Parent and self.Parent.Name or "?") .. "." .. name
+        h.learnedNote = "learned " .. (self.Parent and self.Parent.Name or "nil") .. "." .. name
         task.defer(function()
             pcall(function()
                 if Hub.hlRow then Hub.hlRow(Hub.hlStatus()) end
@@ -3106,93 +3076,145 @@ function Hub.hlInstall()
     if Hub.hlInstalled then return end
     local g = genv
     g.__VOIDHUB_HL = Hub.hlLearn
-    if g.__VOIDHUB_HL_HOOKED then Hub.hlInstalled = true return end
-    if type(hookmetamethod) ~= "function" or type(getnamecallmethod) ~= "function" then return end
-    local old
-    local ok = pcall(function()
-        old = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)
-            local m = getnamecallmethod()
-            if m == "FireServer" then
-                local handler = g.__VOIDHUB_HL
-                if handler and not (type(checkcaller) == "function" and checkcaller()) then pcall(handler, self, ...) end
-                if type(setnamecallmethod) == "function" then setnamecallmethod(m) end
-            end
-            return old(self, ...)
-        end))
-    end)
-    if ok and old then g.__VOIDHUB_HL_HOOKED = true Hub.hlInstalled = true Hub.hlHookNote = "hook installed" else Hub.hlHookNote = "hook FAILED to install on this executor" end
+    local notes = {}
+    -- way 1: __namecall (catches obj:FireServer(...))
+    if g.__VOIDHUB_HL_HOOKED then
+        notes[#notes + 1] = "namecall hook on"
+    elseif type(hookmetamethod) == "function" and type(getnamecallmethod) == "function" then
+        local old
+        local ok = pcall(function()
+            old = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)
+                local m = getnamecallmethod()
+                if m == "FireServer" then
+                    local handler = g.__VOIDHUB_HL
+                    if handler and not (type(checkcaller) == "function" and checkcaller()) then pcall(handler, self, ...) end
+                    if type(setnamecallmethod) == "function" then setnamecallmethod(m) end
+                end
+                return old(self, ...)
+            end))
+        end)
+        if ok and old then g.__VOIDHUB_HL_HOOKED = true notes[#notes + 1] = "namecall hook on" else notes[#notes + 1] = "namecall hook failed" end
+    else
+        notes[#notes + 1] = "namecall hook unavailable"
+    end
+    -- way 2: hookfunction on the shared FireServer function (same way Void Spy sees calls; catches calls that skip __namecall)
+    if g.__VOIDHUB_HL_HOOKED2 then
+        notes[#notes + 1] = "function hook on"
+    elseif type(hookfunction) == "function" then
+        local made = 0
+        for _, cls in ipairs({ "RemoteEvent", "UnreliableRemoteEvent" }) do
+            local ok = pcall(function()
+                local probe = Instance.new(cls)
+                local fn = probe.FireServer
+                probe:Destroy()
+                local old
+                local function wrapper(self, ...)
+                    local handler = g.__VOIDHUB_HL
+                    if handler and typeof(self) == "Instance" and not (type(checkcaller) == "function" and checkcaller()) then pcall(handler, self, ...) end
+                    return old(self, ...)
+                end
+                local hook = wrapper
+                if type(newcclosure) == "function" then hook = newcclosure(wrapper) end
+                old = hookfunction(fn, hook)
+            end)
+            if ok then made = made + 1 end
+        end
+        if made > 0 then g.__VOIDHUB_HL_HOOKED2 = true notes[#notes + 1] = "function hook on" else notes[#notes + 1] = "function hook failed" end
+    else
+        notes[#notes + 1] = "function hook unavailable"
+    end
+    Hub.hlInstalled = g.__VOIDHUB_HL_HOOKED or g.__VOIDHUB_HL_HOOKED2 or false
+    Hub.hlHookNote = (Hub.hlInstalled and "" or "NO HOOK: ") .. table.concat(notes, ", ")
+end
+-- The game now keeps its hit remote parented to nil (found with getnilinstances). A nil Parent no longer means "removed":
+-- a destroyed instance is locked, a live nil-parented one still accepts a Parent write.
+function Hub.remoteAlive(r)
+    if typeof(r) ~= "Instance" then return false end
+    if r.Parent ~= nil then return true end
+    local c = Hub.aliveCache
+    local now = os.clock()
+    if c and c.r == r and now - c.t < 1 then return c.v end
+    local v = (pcall(function() r.Parent = nil end))
+    Hub.aliveCache = { r = r, t = now, v = v }
+    return v
+end
+
+-- one-line reason why hits are (not) landing; shown in the status rows so a stall can be diagnosed from one screenshot
+function Hub.hlWhy()
+    local h = Hub.hl
+    if Hub.relayTrusted() then return "hits land" end
+    if not Hub.hlInstalled then return "STALLED: no hook installed" end
+    if not h.remote then return "LEARNING: one swing every few seconds until the game fires its own hit (or hit once by hand)" end
+    if not Hub.remoteAlive(h.remote) then return "STALLED: the game removed its hit remote, relearning" end
+    if h.farDist and h.farDist > 14 then return string.format("STALLED: %d studs from the target (too far for the server to accept hits)", math.floor(h.farDist)) end
+    if not h.token then return "LEARNING: need one ENEMY hit from the game (swinging at the enemy now, or hit once by hand)" end
+    return "not confirmed: probing key / counter, swinging as backup"
 end
 function Hub.hlStatus()
     local h = Hub.hl
     if not h.remote then return (Hub.hlHookNote or "hook not installed") .. "; waiting to learn the game's hit call (hit once by hand or let it click)" end
-    return string.format("%s remote %s, token %s, key %s (%s)", h.learnedNote or "learned", h.remote.Name, h.token or "not seen yet (punch an enemy once for enemy hits)", tostring(h.key), h.ok and "hits land" or "searching key")
+    return string.format("%s remote %s, token %s, key %s%s%s (%s)", h.learnedNote or "learned", h.remote.Name, h.token or "not seen yet (punch an enemy once for enemy hits)", tostring(h.key), h.counterNote and (", " .. h.counterNote) or "", Hub.lastErr and (", last error: " .. Hub.lastErr) or "", Hub.hlWhy())
 end
 -- Until the hit call is learned, send a real click now and then: the game then fires its own hit call, the hook learns it,
 -- and the click stops by itself. (Needs the farm to be standing at the target, which every farm already does.)
 function Hub.hlBootstrap(targetPart)
     local now = os.clock()
-    if now - (Hub.hlBootAt or 0) < 0.35 then return end
+    if now - (Hub.hlBootAt or 0) < (Hub.hl.remote and 2.5 or 0.8) then return end
     Hub.hlBootAt = now
-    Hub.hlBootNote = "auto-learning hit remote…"
-    -- force a real client hit so the namecall hook captures remote + token (no manual punch needed)
-    local ch = getChar and getChar() or nil
-    local tool = ch and ch:FindFirstChildOfClass("Tool")
-    if not tool then
-        local hum = getHum and getHum() or nil
-        local bp = LocalPlayer:FindFirstChildOfClass("Backpack")
-        local pick = bp and (bp:FindFirstChild("Combat") or bp:FindFirstChildOfClass("Tool"))
-        if pick and hum then
-            pcall(function() hum:EquipTool(pick) end)
-            tool = ch and ch:FindFirstChildOfClass("Tool")
-        end
-    end
-    if tool then pcall(tool.Activate, tool) end
-    if targetPart and Hub.nativeClick then
-        pcall(Hub.nativeClick, targetPart, true)
-    end
+    Hub.hlBootNote = "learning the hit call: one swing every few seconds until the game fires its own hit"
+    pcall(function()
+        local ch = getChar()
+        local tool = ch and ch:FindFirstChildOfClass("Tool")
+        if tool then tool:Activate() end
+    end)
+    if targetPart and Hub.nativeClick then pcall(Hub.nativeClick, targetPart, "aim") end
 end
 -- returns true when the relay handled the hit (or deliberately skipped this frame)
 function Hub.hlForge(targetHrp)
     local h = Hub.hl
-    if not h.remote or not h.remote.Parent then
+    if not h.remote or not Hub.remoteAlive(h.remote) then
         if not h.warned then
             h.warned = true
-            notify("Hit relay", "Learning the game's hit call: hit once by hand, or wait while Void Hub clicks for you", "warn")
+            notify("Hit relay", "Learning the game's hit call: one swing every few seconds, or hit once by hand", "warn")
         end
         Hub.hlBootstrap(targetHrp)
         return false
     end
     local now = os.clock()
-    if Values.RelayRefresh > 0 and now - (h.lastLearn or 0) > Values.RelayRefresh then Hub.hlBootstrap(targetHrp) end
     -- one timer per target, so a second enemy hit in the same frame is not starved
     h.lastBy = h.lastBy or setmetatable({}, { __mode = "k" })
     if now - (h.lastBy[targetHrp] or 0) < Values.RelayDelay then return true end
     h.lastBy[targetHrp] = now
     local model = targetHrp.Parent
     local hum = model and model:FindFirstChildOfClass("Humanoid")
+    local myRoot = getRoot()
+    if myRoot then h.farDist = (myRoot.Position - targetHrp.Position).Magnitude end
     if not hum then return Hub.hlForgeParts({ targetHrp }, 1) end
     if not h.token then
         if not h.tokenWarned then
             h.tokenWarned = true
-            notify("Hit relay", "Punch ONE enemy by hand once so the hit token is learned — then AFK works", "warn")
+            notify("Hit relay", "Learning the enemy hit token: one swing at the enemy every few seconds, or hit once by hand", "warn")
         end
-        -- still send 3-arg hits while waiting for token
-        local str = Hub.hlEncode(h.key or h.seen or 8)
-        local counter = h.counter or 0
-        pcall(function() h.remote:FireServer(str, counter, targetHrp) end)
         Hub.hlBootstrap(targetHrp)
-        -- do not return false only — let netAttack also Activate / RegisterHit
+        return false
     end
     if hum then
         if h.watch == hum then
-            if hum.Health < h.hp - 0.01 then h.ok, h.okAt = true, now end
+            if hum.Health < h.hp - 0.01 then
+                h.ok, h.okAt, h.dmgAt = true, now, now
+                h.seen = h.key  -- the key that works is the new starting point of any later search
+            end
             h.hp = hum.Health
         else
-            h.watch, h.hp = hum, hum.Health
+            -- new target: keep the working key, just start judging it on this enemy
+            h.watch, h.hp, h.tgtSince, h.dmgAt = hum, hum.Health, now, nil
         end
     end
-    if h.ok and now - h.okAt > 3 and hum and hum.Health > 0 then h.ok, h.keyAt = false, now end
-    if not h.ok and now - h.keyAt > 0.7 then
+    -- the key is only doubted when THIS enemy took no damage for 1.5 s (time between two enemies proves nothing)
+    if h.ok and hum and hum.Health > 0 and now - math.max(h.tgtSince or now, h.dmgAt or 0, h.lastLearn or 0) > 1.5 then h.ok, h.keyAt = false, now end
+    -- hits stopped landing for a while: the game renamed its remote or changed the key, ask it for a fresh call with one swing
+    if Hub.relayStalled(now) then Hub.hlBootstrap(targetHrp) end
+    if not h.ok and now - h.keyAt > 0.3 then
         -- probe order: the key the game used last, then its neighbours
         local seen = h.seen or 0
         h.tried = h.tried + 1
@@ -3200,128 +3222,108 @@ function Hub.hlForge(targetHrp)
         local cand = (h.tried % 2 == 1) and (seen + step) or (seen - step)
         h.key, h.keyAt = cand % 16, now
     end
-    local parts = {}
-    if model then
-        for _, c in ipairs(model:GetChildren()) do
-            if c:IsA("BasePart") then parts[#parts + 1] = c end
+    h.partCache = h.partCache or setmetatable({}, { __mode = "k" })
+    local pc = model and h.partCache[model]
+    if not pc or now - pc.at > 1 then
+        local list = {}
+        if model then
+            for _, c in ipairs(model:GetChildren()) do
+                if c:IsA("BasePart") then list[#list + 1] = c end
+            end
         end
+        if #list == 0 then list[1] = targetHrp end
+        pc = { at = now, list = list }
+        if model then h.partCache[model] = pc end
     end
-    if #parts == 0 then parts[1] = targetHrp end
-    local str = Hub.hlEncode(h.key)
+    local parts = pc.list
+    local str = h.strKey == h.key and h.str or Hub.hlEncode(h.key)
+    h.str, h.strKey = str, h.key
+    h.empty = h.empty or {}
+    local remote, counter, token = h.remote, h.counter, h.token
+    local cstep = Values.CounterStep
     for _ = 1, Values.RelayHits do
-        local part = parts[math.random(1, #parts)]
-        pcall(function() h.remote:FireServer(str, h.counter, part, {}, nil, h.token) end)
-        h.hits = h.hits + 1
+        pcall(remote.FireServer, remote, str, counter, parts[math.random(1, #parts)], h.empty, nil, token)
+        if cstep > 0 then counter = counter + cstep end
     end
+    if cstep > 0 then h.counter = counter end
+    h.hits = h.hits + Values.RelayHits
     return true
 end
 -- hits for things without a Humanoid (gift boxes, ropes): current key, no search
 function Hub.hlForgeParts(parts, limit)
     local h = Hub.hl
-    if not parts or #parts == 0 then return false end
-    if not h.remote or not h.remote.Parent then Hub.hlBootstrap(parts[1]) return false end
+    if not h.remote or not Hub.remoteAlive(h.remote) then Hub.hlBootstrap(parts[1]) return false end
     local now = os.clock()
-    if Values.RelayRefresh > 0 and now - (h.lastLearn or 0) > Values.RelayRefresh then Hub.hlBootstrap(parts[1]) end
-    -- a gift box has no health bar, but it vanishes when it breaks: if the same box survives ~0.8 s of hits, try the next key
+    -- a gift box has no health bar, but it vanishes when it breaks: if the same box survives 1.2 s of hits, try the next key
     local first = parts[1]
     if h.boxPart ~= first then
-        if h.boxPart and not h.boxPart.Parent then h.boxWonAt = now end
-        h.boxPart, h.boxSince, h.boxTried = first, now, 0
-    elseif first and first.Parent and now - h.boxSince > 0.8 and now - (h.boxWonAt or -99) > 2 then
-        local seen = h.seen or h.key or 0
+        if h.boxPart and not h.boxPart.Parent then h.boxWonAt = now end  -- the previous box broke: this key works
+        h.boxPart, h.boxSince = first, now
+    elseif first and first.Parent and now - h.boxSince > 1.2 and now - (h.boxWonAt or -99) > 2.5 and now - (h.lastLearn or 0) > 2 then
+        local seen = h.seen or 0
         h.boxTried = (h.boxTried or 0) + 1
         local step = math.floor((h.boxTried + 1) / 2)
         h.key = ((h.boxTried % 2 == 1) and (seen + step) or (seen - step)) % 16
         h.boxSince = now
     end
-    local str = Hub.hlEncode(h.key or 0)
-    local n = math.min(#parts, limit or 8)
-    for i = 1, n do
-        local part = parts[i]
-        -- box format from your logs: (xorName, counter, part)
-        pcall(function() h.remote:FireServer(str, h.counter, part) end)
-        -- also try the enemy format in case the session expects a token
-        if h.token then
-            pcall(function() h.remote:FireServer(str, h.counter, part, {}, nil, h.token) end)
-        end
+    -- same box for 2.5 s, no break, nothing learned in that time: ask the game for a fresh hit call with one swing
+    if now - h.boxSince > 2.5 and now - (h.boxWonAt or -99) > 2.5 and now - (h.lastLearn or 0) > 2.5 then Hub.hlBootstrap(first) end
+    local str = Hub.hlEncode(h.key)
+    local remote, cstep = h.remote, Values.CounterStep
+    for i = 1, math.min(#parts, limit or 6) do
+        pcall(remote.FireServer, remote, str, h.counter, parts[i])
+        if cstep > 0 then h.counter = h.counter + cstep end
         h.hits = h.hits + 1
     end
     return true
 end
-Hub.hlInstall()
-
--- Seed box/enemy hit format from your Simple Spy capture (key 8, Remotes numbered event, 3-arg box hits).
-function Hub.hlSeedFromCapture(remoteName, counter, key)
-    local remotes = ReplicatedStorage:FindFirstChild("Remotes")
-    local remote = remotes and (remoteName and remotes:FindFirstChild(tostring(remoteName)))
-    if not remote and remotes then
-        for _, c in ipairs(remotes:GetChildren()) do
-            if c.Name:match("^%d+$") and (c.ClassName == "RemoteEvent" or c.ClassName == "UnreliableRemoteEvent") then
-                remote = c
-                break
-            end
-        end
-    end
-    if not remote then return false end
+-- true only while the relay has PROVEN itself (an enemy lost health or a box broke recently). Until then the farms also
+-- use the real click / tool swing that worked before, so a wrong key, stale remote or missing hook can never stop the farm.
+function Hub.relayTrusted()
     local h = Hub.hl
-    h.remote = remote
-    h.counter = tonumber(counter) or h.counter or 0
-    h.key = tonumber(key) or 8
-    h.seen = h.key
-    h.ok = true
-    h.okAt = os.clock()
-    h.token = h.token  -- keep enemy token if already known
-    h.learnedNote = "seeded from capture (" .. remote.Name .. ")"
-    return true
+    if not (Flags.ForgeHit and h.remote and Hub.remoteAlive(h.remote)) then return false end
+    local now = os.clock()
+    if (h.ok and h.okAt and now - h.okAt < 4) or (h.boxWonAt and now - h.boxWonAt < 8) then
+        h.trustedAt = now
+        return true
+    end
+    return false
 end
--- your latest box log: Remotes["206"](xor key 8, 16221241, MeshPart) + RegisterAttack(0.5, n)
-pcall(function() Hub.hlSeedFromCapture("206", 16221241, 8) end)
-
+-- The hands (real click / tool swing) are only a fallback: never while the relay works, and not for 6 s after it last worked
+-- (between two enemies or boxes there is no damage to see), so a working relay keeps the hands completely still.
+function Hub.handsAllowed()
+    if Hub.relayTrusted() then return false end
+    local h = Hub.hl
+    if h.trustedAt and os.clock() - h.trustedAt < 2 then return false end
+    -- the hands (real swing / click) only ever move when the player switches the fallback on
+    return Flags.HandsFallback == true
+end
+-- true when the current target has been hit for a while with no damage and no new learn: only then the game is asked
+-- (with one quick swing) for a fresh hit call
+function Hub.relayStalled(now)
+    local h = Hub.hl
+    if not h.watch then return false end
+    local last = math.max(h.tgtSince or now, h.dmgAt or 0, h.lastLearn or 0)
+    return now - last > 2.5
+end
+Hub.hlInstall()
 
 local function netAttack(targetHrp)
     if not targetHrp then return end
-    if not Hub.netAtk or not Hub.netAtk.Parent then
+    if not Hub.netAtk or not Hub.netAtk.Parent or (not Flags.ForgeHit and (not Hub.netHit or not Hub.netHit.Parent)) then
         local net = findRemote(Config.NetPath)
-        if net then
-            Hub.netAtk = net:FindFirstChild("RE/RegisterAttack")
-            Hub.netHit = net:FindFirstChild("RE/RegisterHit") or Hub.netHit
-        end
+        if not net then return end
+        Hub.netAtk = net:FindFirstChild("RE/RegisterAttack")
+        Hub.netHit = net:FindFirstChild("RE/RegisterHit")
     end
-    if Hub.fireRegisterAttack then
-        Hub.fireRegisterAttack()
-    elseif Hub.netAtk then
-        pcall(Hub.netAtk.FireServer, Hub.netAtk, Config.AttackArg, Config.AttackArg2)
-    end
-    -- forge hit relay (6-arg with token when learned, else still try)
-    if Flags.ForgeHit then
-        pcall(function() Hub.hlForge(targetHrp) end)
-    end
-    -- also fire 3-arg on numbered remote if we have one (box-style; sometimes works)
-    local h = Hub.hl
-    if h and h.remote and h.remote.Parent and targetHrp then
-        local key = h.key or h.seen or 8
-        local str = Hub.hlEncode(key)
-        local counter = h.counter or 0
-        pcall(function() h.remote:FireServer(str, counter, targetHrp) end)
-        if h.token then
-            pcall(function() h.remote:FireServer(str, counter, targetHrp, {}, nil, h.token) end)
-        end
-        -- body parts
-        local model = targetHrp.Parent
-        if model then
-            for _, p in ipairs(model:GetChildren()) do
-                if p:IsA("BasePart") and p.Name:find("Arm") then
-                    pcall(function() h.remote:FireServer(str, counter, p, {}, nil, h.token) end)
-                end
-            end
-        end
-    end
-    -- classic RegisterHit fallback
-    if Hub.netHit and Hub.netHit.Parent then
-        local a, b, c, d = Config.HitArgs(targetHrp)
-        for _ = 1, 2 do
-            pcall(function() Hub.netHit:FireServer(a, b, c, d) end)
-        end
+    if not Hub.netAtk then return end
+    -- the game's own swing call, then the hits (relay first: the old RegisterHit remote may no longer exist)
+    pcall(Hub.netAtk.FireServer, Hub.netAtk, Config.AttackArg, Config.AttackArg2)
+    if Flags.ForgeHit and Hub.hlForge(targetHrp) then return end
+    if not Hub.netHit then return end
+    local h1, h2, h3, h4 = Config.HitArgs(targetHrp)
+    for _ = 1, 3 do
+        pcall(function() Hub.netHit:FireServer(h1, h2, h3, h4) end)
     end
 end
 
@@ -3356,6 +3358,26 @@ end
 -- Native click attack. The game's hit call changed (now ReplicatedStorage.Common["109"] with a rotating string, a number
 -- and a token that I cannot compute), so instead of forging it the farm sends a real left click while facing the enemy and
 -- the game's own code fires its own, valid hit call.
+function Hub.clickPoint(vp)
+    local pts = { Vector2.new(vp.X / 2, vp.Y / 2), Vector2.new(vp.X * 0.88, vp.Y * 0.5), Vector2.new(vp.X * 0.12, vp.Y * 0.5), Vector2.new(vp.X * 0.5, vp.Y * 0.1), Vector2.new(vp.X * 0.5, vp.Y * 0.92), Vector2.new(vp.X * 0.9, vp.Y * 0.9) }
+    local function inside(obj, p)
+        if not obj or not obj.Parent or not obj.Visible then return false end
+        local a, z = obj.AbsolutePosition, obj.AbsoluteSize
+        return p.X >= a.X - 6 and p.X <= a.X + z.X + 6 and p.Y >= a.Y - 6 and p.Y <= a.Y + z.Y + 6
+    end
+    for _, p in ipairs(pts) do
+        local hit = false
+        pcall(function()
+            if inside(win, p) or inside(launcher, p) then hit = true end
+            for _, f in ipairs(gui:GetChildren()) do
+                if f:IsA("GuiObject") and f ~= win and f ~= launcher and inside(f, p) then hit = true break end
+            end
+        end)
+        if not hit then return p.X, p.Y end
+    end
+    return nil, nil
+end
+
 function Hub.nativeClick(targetHrp, gentle)
     local now = os.clock()
     if now - (Hub.lastNativeClick or 0) < math.max(Values.ClickDelay, 0.03) then return end
@@ -3365,7 +3387,8 @@ function Hub.nativeClick(targetHrp, gentle)
     -- a real punch only reaches a few studs, so stand next to the enemy (UNCALIBRATED distance) instead of hovering 8 studs up
     if not gentle then pcall(function()
         local root = getRoot()
-        if root and targetHrp then
+        -- already close enough: do not teleport (that fought the farm's own hover and caused the glitching)
+        if root and targetHrp and (root.Position - targetHrp.Position).Magnitude > Values.NativeDistance + 9 then
             local flat = Vector3.new(root.Position.X - targetHrp.Position.X, 0, root.Position.Z - targetHrp.Position.Z)
             local dir = flat.Magnitude > 0.1 and flat.Unit or Vector3.new(0, 0, 1)
             local pos = targetHrp.Position + dir * Values.NativeDistance + Vector3.new(0, 1, 0)
@@ -3373,11 +3396,16 @@ function Hub.nativeClick(targetHrp, gentle)
             root.AssemblyLinearVelocity = Vector3.zero
         end
     end) end
-    if not gentle then pcall(function()
-        if targetHrp then cam.CFrame = CFrame.lookAt(cam.CFrame.Position, targetHrp.Position) end
+    if gentle ~= true then pcall(function()
+        if targetHrp then
+            local to = targetHrp.Position - cam.CFrame.Position
+            -- only turn the camera when it really looks elsewhere (no constant camera lock)
+            if to.Magnitude > 0.1 and cam.CFrame.LookVector:Dot(to.Unit) < 0.9 then cam.CFrame = CFrame.lookAt(cam.CFrame.Position, targetHrp.Position) end
+        end
     end) end
     local vp = cam.ViewportSize
-    local x, y = vp.X / 2, vp.Y / 2
+    local x, y = Hub.clickPoint(vp)
+    if not x then return end
     local ok = pcall(function()
         local vim = Hub.vim
         if not vim then vim = game:GetService("VirtualInputManager") Hub.vim = vim end
@@ -3387,64 +3415,89 @@ function Hub.nativeClick(targetHrp, gentle)
     if not ok and type(mouse1click) == "function" then pcall(mouse1click) end
 end
 
+-- The game's CombatController errors on a Tool that was equipped with Humanoid:EquipTool ("LocalEquippedWeaponPointer is not a
+-- valid member of Tool"), so no swing reaches the server. Press the hotbar number instead (UNVERIFIED slot order = Backpack order);
+-- if the tool is still not in the character after 0.7 s, fall back to EquipTool.
+function Hub.gameEquip(hum, tool)
+    if not (hum and tool) then return end
+    if not Flags.GameEquip then pcall(hum.EquipTool, hum, tool) return end
+    local ch = getChar()
+    pcall(function()
+        local cur = ch and ch:FindFirstChildOfClass("Tool")
+        if cur and cur ~= tool then hum:UnequipTools() end
+        local bp = LocalPlayer:FindFirstChildOfClass("Backpack")
+        local idx, n = nil, 0
+        for _, t in ipairs(bp and bp:GetChildren() or {}) do
+            if t:IsA("Tool") then
+                n = n + 1
+                if t == tool then idx = n break end
+            end
+        end
+        local names = { "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine" }
+        local code = idx and names[idx] and Enum.KeyCode[names[idx]]
+        if code then
+            local vim = Hub.vim
+            if not vim then vim = game:GetService("VirtualInputManager") Hub.vim = vim end
+            vim:SendKeyEvent(true, code, false, game)
+            vim:SendKeyEvent(false, code, false, game)
+            Hub.equipNote = "pressed hotbar " .. tostring(idx) .. " for " .. tool.Name
+        end
+    end)
+    task.delay(0.7, function()
+        local c2 = getChar()
+        if c2 and tool.Parent ~= c2 and tool.Parent then
+            pcall(hum.EquipTool, hum, tool)
+            Hub.equipNote = "hotbar key did not equip " .. tool.Name .. ", used EquipTool"
+        end
+    end)
+end
+
 local function attack(targetHrp)
     local ch = getChar()
     if not ch then return end
 
-    local want = Hub.activeWeapon()
-    -- prefer Combat / fighting style when empty weapon field
-    if not want or want == "" then
-        want = Hub.combatStyleName() or "Combat"
-    end
     local tool = ch:FindFirstChildOfClass("Tool")
-    if want ~= "" and (not tool or tool.Name ~= want) then
+    local nowE = os.clock()
+    local checkNow = nowE - (Hub.equipAt or 0) > 0.4 or not tool
+    if checkNow then Hub.equipAt = nowE end
+    local want = checkNow and Hub.activeWeapon() or (tool and tool.Name) or ""
+    if want ~= "" and (not tool or tool.Name ~= want) and nowE - (Hub.equipTry or 0) > 1.5 then
+        Hub.equipTry = nowE
         tool = nil
         local hum = getHum()
         local bp = LocalPlayer:FindFirstChildOfClass("Backpack")
         if bp and hum then
-            local pick = bp:FindFirstChild(want) or bp:FindFirstChildOfClass("Tool")
+            local pick = (want ~= "" and bp:FindFirstChild(want)) or bp:FindFirstChildOfClass("Tool")
             if pick and pick:IsA("Tool") then
-                hum:EquipTool(pick)
-                tool = ch:FindFirstChildOfClass("Tool") or pick
+                Hub.gameEquip(hum, pick)
+                tool = pick
             end
         end
-    elseif not tool then
+    elseif not tool and nowE - (Hub.equipTry or 0) > 1.5 then
+        Hub.equipTry = nowE
         local hum = getHum()
         local bp = LocalPlayer:FindFirstChildOfClass("Backpack")
-        local pick = bp and (bp:FindFirstChild("Combat") or bp:FindFirstChildOfClass("Tool"))
+        local pick = bp and bp:FindFirstChildOfClass("Tool")
         if pick and hum then
-            hum:EquipTool(pick)
-            tool = ch:FindFirstChildOfClass("Tool") or pick
+            Hub.gameEquip(hum, pick)
+            tool = pick
         end
     end
 
-    -- face target + swing hands so the game's M1 registry can fire real hits
-    if targetHrp and targetHrp.Parent then
-        pcall(function()
-            local root = getRoot()
-            if root then
-                local pos = root.Position
-                root.CFrame = CFrame.lookAt(pos, Vector3.new(targetHrp.Position.X, pos.Y, targetHrp.Position.Z))
-            end
-        end)
-        if tool then
-            pcall(tool.Activate, tool)
-        end
-    end
-
+    -- fire every call (farms call this every frame while on target)
     if Flags.NativeClick and targetHrp then
-        Hub.nativeClick(targetHrp)
+        pcall(Hub.nativeClick, targetHrp)
+    elseif Flags.NetAttack and targetHrp then
+        local okA, errA = pcall(netAttack, targetHrp)
+        if not okA then Hub.lastErr = "attack: " .. tostring(errA) end
+        -- relay not proven yet: also click for real (stands next to the enemy), so the farm works like before
+        if Flags.ForgeHit and Hub.handsAllowed() then pcall(Hub.nativeClick, targetHrp) end
     end
-    if Flags.NetAttack and targetHrp then
-        netAttack(targetHrp)
-    elseif targetHrp then
-        -- even if NetAttack toggle off, still try register + forge
-        if Hub.fireRegisterAttack then Hub.fireRegisterAttack() end
-        if Flags.ForgeHit and Hub.hlForge then pcall(Hub.hlForge, targetHrp) end
+    -- no swing animation needed once the relay is proven to land hits
+    if tool and Hub.handsAllowed() then
+        pcall(tool.Activate, tool)
     end
 end
-Hub.attack = attack
-Hub.netAttack = netAttack
 
 -- Quest accept. RECALLED + UNVERIFIED call shape: CommF_:InvokeServer("StartQuest", internalName, index).
 local function callAccept(mem, idx)
@@ -3495,6 +3548,31 @@ local function acceptQuest()
     return false
 end
 
+-- Cancels the quest you are holding. The call shape is RECALLED and UNVERIFIED (CommF_:InvokeServer("AbandonQuest")), so success
+-- is judged by the effect your log showed: the server answers with QuestUpdate(nil). Override with Config.QuestAbandon.
+function Hub.abandonQuest(noVerify)
+    if Config.QuestAbandon then
+        pcall(Config.QuestAbandon)
+    else
+        local remote = findRemote(Config.QuestRemotePath)
+        if not remote then return false end
+        task.spawn(function()
+            if remote.ClassName == "RemoteFunction" then pcall(remote.InvokeServer, remote, "AbandonQuest")
+            else pcall(remote.FireServer, remote, "AbandonQuest") end
+        end)
+    end
+    if noVerify then
+        sleep(0.6)
+        return true
+    end
+    local t0 = os.clock()
+    while Hub.Running and Flags.LevelFarm and os.clock() - t0 < Values.QuestTimeout do
+        if Farm.Quest == nil then return true end
+        RunService.Heartbeat:Wait()
+    end
+    return Farm.Quest == nil
+end
+
 local function levelStep()
     local manual = Values.EnemyName ~= ""
     local q = Farm.Quest
@@ -3527,6 +3605,15 @@ local function levelStep()
         Farm.Status = "Taking quest: " .. tostring(Farm.Memory.name)
         if acceptQuest() then
             Farm.AcceptFails = 0
+            Farm.AbandonTries = 0
+        elseif Flags.CancelWrongQuest and Farm.Quest == nil and (Farm.AbandonTries or 0) < 2 and Hub.Running and Flags.LevelFarm then
+            -- the server did not give the quest and the client knows of none: a quest taken before the script loaded is probably still held.
+            -- Cancel it (at most twice per run of failures) and try the right one again straight away.
+            Farm.AbandonTries = (Farm.AbandonTries or 0) + 1
+            Farm.Status = "Quest refused: cancelling the quest you already hold, then retrying"
+            Hub.abandonQuest(true)
+            Farm.AcceptFails = 0
+            Farm.NextAccept = 0
         else
             Farm.AcceptFails = Farm.AcceptFails + (1)
             Farm.NextAccept = os.clock() + 3
@@ -3551,16 +3638,32 @@ local function levelStep()
     if rootNow then
         local exact = {}
         local cands = (Hub.enemyCandidates and Hub.enemyCandidates(name)) or {}
+        -- database mode: stay with the enemies around the database position (the nearest enemy of that name can be on another island)
+        local mp = Farm.Memory and Farm.Memory.fromDB and Farm.Memory.name == name and Farm.Memory.mobPos
+        if mp then
+            local kept = {}
+            for _, c in ipairs(cands) do
+                if math.sqrt((c.pos.X - mp.X) ^ 2 + (c.pos.Z - mp.Z) ^ 2) <= 400 then kept[#kept + 1] = c end
+            end
+            cands = kept
+        end
         for _, c in ipairs(cands) do
             if c.model.Name == name then table.insert(exact, c) end
         end
         if Hub.pickNearest then
-            pick = Hub.pickNearest(exact, rootNow.Position, 1e9) or Hub.pickNearest(cands, rootNow.Position, 1e9)
+            pick = Hub.pickNearest(exact, rootNow.Position, 1000000000) or Hub.pickNearest(cands, rootNow.Position, 1000000000)
         end
     end
     local enemy = pick and pick.model
     if not enemy then
         local sp = findSpawn(name)
+        local at = Farm.Memory and Farm.Memory.mobPos
+        if at and rootNow and Farm.Memory.name == name and math.sqrt((rootNow.Position.X - at.X) ^ 2 + (rootNow.Position.Z - at.Z) ^ 2) < 60 then
+            -- already at the mob area: wait for the respawn instead of flying back and forth
+            Farm.Status = "Waiting for " .. name .. " to respawn"
+            sleep(0.1)
+            return
+        end
         if not sp and Farm.Memory and Farm.Memory.mobPos and Farm.Memory.name == name then
             Farm.Status = "Flying to mob area (database)"
             travel(CFrame.new(Farm.Memory.mobPos + Vector3.new(0, Values.HoverHeight + 4, 0)), function() return Flags.LevelFarm end, Values.LevelSpeed)
@@ -3588,17 +3691,7 @@ local function levelStep()
         lastHum = hum or lastHum
         if not (enemy.Parent and hum and hrp and hum.Health > 0 and root) then break end
 
-        -- Auto-learn: if hit relay has no token yet, briefly stand close + M1 so the game fires a real hit and the hook learns.
-        -- After learned: hover HIGH and hit with remotes only (no need to punch by hand).
-        local h = Hub.hl
-        local learned = h and h.remote and h.remote.Parent and (h.token or h.ok)
-        local hh = tonumber(Values.HoverHeight) or 10
-        if not learned then
-            hh = 3 -- close only while learning
-        else
-            hh = math.max(hh, 12) -- high once remotes work
-        end
-        local hoverPos = hrp.Position + Vector3.new(0, hh, 0)
+        local hoverPos = hrp.Position + Vector3.new(0, Values.HoverHeight, 0)
         local cf = Hub.faceFlat(hoverPos, hrp.Position, hrp.CFrame.LookVector)
         local dist = (root.Position - cf.Position).Magnitude
 
@@ -3607,15 +3700,8 @@ local function levelStep()
         else
             root.CFrame = cf
             root.AssemblyLinearVelocity = Vector3.zero
-            if not learned then
-                -- force the game to emit a real hit so hlLearn captures remote+token
-                Hub.hlBootstrap(hrp)
-                attack(hrp) -- includes Tool:Activate while learning
-            else
-                -- pure remote at height
-                if Hub.fireRegisterAttack then Hub.fireRegisterAttack() end
-                netAttack(hrp)
-            end
+            -- ultra-fast: hit every frame while locked on target
+            attack(hrp)
         end
 
         if os.clock() - t0 > 6 and Hub.hitsSince and Hub.hitsSince(t0) == 0 then
@@ -3636,8 +3722,8 @@ task.spawn(function()
         if Flags.LevelFarm then
             local ok, err = pcall(levelStep)
             if not ok then
-                warn("[VoidHub] level farm error: " .. tostring(err))
-                sleep(1)
+                Hub.lastErr = "level farm: " .. tostring(err)
+                sleep(0.03)
             end
         else
             Farm.Status = "Idle"
@@ -4031,8 +4117,8 @@ task.spawn(function()
         if Flags.NearestFarm then
             local ok, err = pcall(nearestStep)
             if not ok then
-                warn("[VoidHub] nearest farm error: " .. tostring(err))
-                sleep(1)
+                Hub.lastErr = "nearest farm: " .. tostring(err)
+                sleep(0.03)
             end
         else
             Nearest.Status = "Idle"
@@ -4113,8 +4199,8 @@ task.spawn(function()
         if Flags.RaidFarm then
             local ok, err = pcall(raidStep)
             if not ok then
-                warn("[VoidHub] raid farm error: " .. tostring(err))
-                sleep(1)
+                Hub.lastErr = "raid farm: " .. tostring(err)
+                sleep(0.03)
             end
         else
             Raid.Status = "Idle"
@@ -4441,7 +4527,7 @@ track(RunService.Heartbeat:Connect(function()
             local atm = Lighting:FindFirstChildOfClass("Atmosphere")
             Extras.fog = { End = Lighting.FogEnd, Start = Lighting.FogStart, Density = atm and atm.Density or nil }
         end
-        Lighting.FogEnd, Lighting.FogStart = 1e6, 1e6 - 1
+        Lighting.FogEnd, Lighting.FogStart = 1000000, 1000000 - 1
         local atm = Lighting:FindFirstChildOfClass("Atmosphere")
         if atm then atm.Density = 0 end
     elseif Extras.fog then
@@ -4621,7 +4707,7 @@ for _, key in ipairs({ "Player", "User ID", "Account age", "Membership", "Team",
     Hub.infoRows[key] = tInfo:Info(key)
 end
 tInfo:Section("Game and server")
-for _, key in ipairs({ "Game", "Place ID", "Sea", "Server", "Players", "Ping", "FPS" }) do
+for _, key in ipairs({ "Game", "Place ID", "Sea", "Server", "Players", "Ping", "FPS", "API" }) do
     Hub.infoRows[key] = tInfo:Info(key)
 end
 tInfo:Section("Character")
@@ -4687,9 +4773,10 @@ end
 -- ---- Level farm -----------------------------------------------------
 tLevel:Section("Automation")
 tLevel:Toggle({ text = "Auto level farm", flag = "LevelFarm", desc = "Flies above enemies of your active quest and attacks", onChange = function(on) if on then Farm.NoQuest = false; Farm.AcceptFails = 0 end exclusive("LevelFarm")(on) end })
+tLevel:Toggle({ text = "Cancel the old quest when it blocks a new one", flag = "CancelWrongQuest", desc = "Only when the server refuses the new quest and no quest is known to the script: the old quest is cancelled once, then the new one is taken. A quest you are doing is never cancelled" })
 tLevel:Toggle({ text = "Auto retake quest", flag = "AutoQuest", desc = "Accepts the quest again when it completes", onChange = function(on) if on then Farm.NoQuest = false; Farm.AcceptFails = 0 end end })
 tLevel:Dropdown({ text = "Farm method", key = "FarmMethod", options = function() return { "Learned quest (old)", "Mob database" } end })
-tLevel:Slider({ text = "Manual level (0 = read from game)", key = "PlayerLevel", min = 0, max = 2600, step = 1 })
+tLevel:Slider({ text = "Manual level (only if the game level cannot be read)", key = "PlayerLevel", min = 0, max = 2600, step = 1 })
 tLevel:Dropdown({ text = "Weapon", key = "Weapon", options = toolNames })
 tLevel:Input({ text = "Enemy name (override)", key = "EnemyName", placeholder = "blank = from quest" })
 tLevel:Section("Tuning (uncalibrated)")
@@ -5023,8 +5110,10 @@ Hub.hlRow = tCombat:Info("Hit relay status")
 Hub.hlRow(Hub.hlStatus())
 tCombat:Button({ text = "Refresh hit relay status", callback = function() Hub.hlRow(Hub.hlStatus()) end })
 tCombat:Slider({ text = "Relay delay between hit bursts", key = "RelayDelay", min = 0.01, max = 0.3, step = 0.01, suffix = " s" })
-tCombat:Slider({ text = "Relay hits per burst", key = "RelayHits", min = 1, max = 8, step = 1 })
-tCombat:Slider({ text = "Refresh the hit key with a click every (0 = off)", key = "RelayRefresh", min = 0, max = 15, step = 1, suffix = " s" })
+tCombat:Slider({ text = "Relay hits per burst", key = "RelayHits", min = 1, max = 20, step = 1 })
+tCombat:Toggle({ text = "Allow hand swing fallback", flag = "HandsFallback", desc = "Off (default) = no continuous swinging; Void Hub only swings once every few seconds while it learns the hit call. On = also swing for real whenever hits do not land" })
+tCombat:Toggle({ text = "Equip like the game (hotbar key)", flag = "GameEquip", desc = "The game's combat code rejects tools equipped by a script. On = press the hotbar number to equip the weapon, like a player" })
+tCombat:Slider({ text = "Counter step per hit (experimental, 0 = off)", key = "CounterStep", min = 0, max = 10, step = 1 })
 tCombat:Toggle({ text = "Native click attack (fallback, moves camera)", flag = "NativeClick", desc = "Farms face the enemy and send a real click, so the game fires its own valid hit call. Replaces Net attack while on" })
 tCombat:Slider({ text = "Native click distance", key = "NativeDistance", min = 1, max = 8, step = 0.5, suffix = " studs" })
 tCombat:Toggle({ text = "Net attack (RegisterAttack + RegisterHit)", flag = "NetAttack", desc = "Your remote call, used by every farm; arguments are in Config.HitArgs" })
@@ -5199,7 +5288,7 @@ Config.DungeonEnergyNames = { "DungeonEnergy", "Dungeon Energy" } -- ValueBase n
 Config.ShrinePatterns = { "shrine", "vent" }
 Config.DungeonRooms = { Normal = 15, Hard = 20, Challenge = 100 } -- from your description
 
--- Pure: true when a whole word of `name` equals one of `words` (an optional trailing "s" is allowed).
+-- Pure: true when a whole word of 'name' equals one of 'words' (an optional trailing "s" is allowed).
 -- "Shrine2", "Vent_3" and "Vents" match "vent"; "Event", "Adventure" and "Ventilation" do not.
 function Hub.nameHasWord(name, words)
     for token in tostring(name):lower():gmatch("%a+") do
@@ -5235,7 +5324,7 @@ function Hub.pickCard(texts, priority)
     return best, bestRank
 end
 
-;(function()
+do (function()
     local D = { Status = "Off", Target = "-", Kills = 0, Cards = 0, LastCard = "-", Gate = "-" }
 
     local function energyValue()
@@ -5336,8 +5425,8 @@ end
             if Flags.DungeonFarm then
                 local ok, err = pcall(dungeonStep)
                 if not ok then
-                    warn("[VoidHub] dungeon error: " .. tostring(err))
-                    sleep(1)
+                    Hub.lastErr = "dungeon: " .. tostring(err)
+                    sleep(0.03)
                 end
             else
                 D.Status = "Off"
@@ -5454,7 +5543,7 @@ end
         rows["Gate"](D.Gate)
         rows["Combat style"](Hub.combatStyleName() or "none found (type the name)")
     end
-end)()
+end)() end
 
 -- ---- Chat spammer --------------------------------------------------------------
 -- Uses the two real Roblox chat paths: TextChatService channels (SendAsync) or the legacy
@@ -5471,7 +5560,7 @@ function Hub.parseMessages(str)
 end
 
 -- Pure: prefix + message + suffix, optional anti-duplicate tag, capped at Roblox's 200 character limit.
--- `rand` is a function(a, b) returning an integer, so this can be tested without randomness.
+-- 'rand' is a function(a, b) returning an integer, so this can be tested without randomness.
 function Hub.decorateChat(msg, prefix, suffix, tagMode, rand)
     local text = (prefix ~= "" and (prefix .. " ") or "") .. msg .. (suffix ~= "" and (" " .. suffix) or "")
     if tagMode == "Number" then
@@ -5484,7 +5573,7 @@ function Hub.decorateChat(msg, prefix, suffix, tagMode, rand)
     return text:sub(1, 200)
 end
 
-;(function()
+do (function()
     local C = { Sent = 0, Index = 0, Last = "-", Method = "-", Error = "-", Next = "-" }
     local rng = Random.new()
 
@@ -5596,14 +5685,14 @@ end
         rows["Method"](C.Method)
         rows["Last error"](C.Error)
     end
-end)()
+end)() end
 
 -- ---- PvP combat -----------------------------------------------------------------
 -- Flies to another player and attacks them with the same remote-attack call the farms use
 -- (RegisterHit with the target's HumanoidRootPart, the shape you gave for NPCs). Whether the server accepts
 -- that call against players is UNVERIFIED; the Combo hit counter on the Combat tab shows if hits land.
 -- Invisibility is client side only: it hides YOUR character on YOUR screen, other players still see you.
-;(function()
+do (function()
     local P = { Status = "Off", Target = "-", TargetHp = "-", Kills = 0, Orig = setmetatable({}, { __mode = "k" }) }
 
     local function ignoredName(plr, list)
@@ -5745,7 +5834,7 @@ end)()
         rows["Kills"](P.Kills)
         rows["Hits confirmed"](Combat.Hits)
     end
-end)()
+end)() end
 
 -- ---- Materials farm and bring-enemies (v1.4) ------------------------------------
 -- Which enemy drops which material is RECALLED from memory, not read from your game. The farm only needs the
@@ -5767,7 +5856,7 @@ Config.MaterialSources = {
 }
 Config.HazardNames = { "lava", "magma" }
 
--- Horizontal push (plus a little height) that moves a hover point away from lava near `center`, or nil.
+-- Horizontal push (plus a little height) that moves a hover point away from lava near 'center', or nil.
 -- One spatial query, cached for 0.25 s, so it is safe to call every frame.
 function Hub.hazardPush(center, radius)
     local now = os.clock()
@@ -5804,7 +5893,7 @@ function Hub.hazardPush(center, radius)
     return result
 end
 
-;(function()
+do (function()
     local M = { Status = "Off", Target = "-", Kills = 0 }
 
     local function sourceSet()
@@ -5880,8 +5969,8 @@ end
             if Flags.MatFarm then
                 local ok, err = pcall(matStep)
                 if not ok then
-                    warn("[VoidHub] materials error: " .. tostring(err))
-                    sleep(1)
+                    Hub.lastErr = "materials: " .. tostring(err)
+                    sleep(0.03)
                 end
             else
                 M.Status = "Off"
@@ -5919,7 +6008,7 @@ end
         rows["Kills"](M.Kills)
         rows["Enemies used"](#names > 0 and table.concat(names, ", ") or "-")
     end
-end)()
+end)() end
 
 
 -- Christmas candy farm. Candies go straight to the inventory (your report), so there is nothing to pick up.
@@ -5927,38 +6016,25 @@ end)()
 -- tagged "M1HitRegistry"; a box is broken with RegisterAttack(0.9, 4) then RegisterHit(boxPart, {}, nil, token).
 -- UNVERIFIED: which candy enemies exist (only "Sweet Thief" was seen in your hit log), how many hits a box takes,
 -- whether a broken box is destroyed or only hidden (both are handled by a per-box timeout).
-;(function()
+do (function()
     local CS = game:GetService("CollectionService")
     local C = { Status = "Off", Target = "-", Boxes = 0, Kills = 0, Skip = setmetatable({}, { __mode = "k" }), WpIdx = 1, Spawned = setmetatable({}, { __mode = "k" }), Body = setmetatable({}, { __mode = "k" }), Parts = setmetatable({}, { __mode = "k" }), Known = { ["present thief"] = true, ["evil elf"] = true }, BoxPos = nil, BoxAt = 0, Learned = 0 }
     Hub.CandyState = C
 
     local function boxCandidates()
-        local out, seen = {}, {}
+        local out = {}
         local folder = Workspace:FindFirstChild("ChristmasGiftBoxes")
         if not folder then return out end
         local now = os.clock()
-        local function add(m)
-            if not m or seen[m] or (C.Skip[m] or 0) >= now then return end
-            local body = C.Body[m]
-            if not (body and body.Parent) then
-                body = m:FindFirstChild("BoxBody", true)
-                if not body then
-                    for _, d in ipairs(m:GetDescendants()) do
-                        if d:IsA("BasePart") and CS:HasTag(d, "M1HitRegistry") then body = d break end
-                    end
-                end
-                C.Body[m] = body
-            end
-            if body and body:IsA("BasePart") then
-                seen[m] = true
-                out[#out + 1] = { kind = "box", model = m, part = body, pos = body.Position }
-            end
-        end
         for _, m in ipairs(folder:GetChildren()) do
-            add(m)
-            if m:IsA("Model") or m:IsA("Folder") then
-                for _, c in ipairs(m:GetChildren()) do
-                    if c:IsA("Model") then add(c) end
+            if (C.Skip[m] or 0) < now then
+                local body = C.Body[m]
+                if not (body and body.Parent) then
+                    body = m:FindFirstChild("BoxBody", true)
+                    C.Body[m] = body
+                end
+                if body and body:IsA("BasePart") then
+                    out[#out + 1] = { kind = "box", model = m, part = body, pos = body.Position }
                 end
             end
         end
@@ -6006,7 +6082,7 @@ end)()
     -- tagged parts of one box, cached and refreshed once a second or when a part was removed
     local function hitParts(model)
         local c = C.Parts[model]
-        local stale = not c or os.clock() - c.at > 0.6
+        local stale = not c or os.clock() - c.at > 1
         if c and not stale then
             for _, p in ipairs(c.list) do
                 if not p.Parent then stale = true break end
@@ -6016,19 +6092,6 @@ end)()
             local parts = {}
             for _, d in ipairs(model:GetDescendants()) do
                 if d:IsA("BasePart") and CS:HasTag(d, "M1HitRegistry") then parts[#parts + 1] = d end
-            end
-            -- fallback: BoxBody / BoxLid / any large part if tags missing
-            if #parts == 0 then
-                for _, name in ipairs({ "BoxBody", "BoxLid", "Body", "Lid" }) do
-                    local p = model:FindFirstChild(name, true)
-                    if p and p:IsA("BasePart") then parts[#parts + 1] = p end
-                end
-            end
-            if #parts == 0 then
-                for _, d in ipairs(model:GetDescendants()) do
-                    if d:IsA("BasePart") and d.Size.Magnitude > 2 then parts[#parts + 1] = d end
-                    if #parts >= 6 then break end
-                end
             end
             c = { at = os.clock(), list = parts }
             C.Parts[model] = c
@@ -6064,340 +6127,143 @@ end)()
         return tool
     end
 
-    -- Candy farm: hands MUST swing (Tool:Activate) — that is what made boxes break in your test
     local lastActivate = 0
-    local function holdWeaponSilent(lookPart)
-        local tool = holdWeapon()
-        local root = getRoot()
-        if lookPart and root and lookPart.Parent then
-            pcall(function()
-                local pos = root.Position
-                root.CFrame = CFrame.lookAt(pos, Vector3.new(lookPart.Position.X, pos.Y, lookPart.Position.Z))
-            end)
-            pcall(function()
-                local cam = Workspace.CurrentCamera
-                if cam then cam.CFrame = CFrame.lookAt(cam.CFrame.Position, lookPart.Position) end
-            end)
-        end
-        if not tool then return end
-        if os.clock() - lastActivate < 0.05 then return end
+    local function pressM1()
+        if os.clock() - lastActivate < 0.06 then return end
         lastActivate = os.clock()
-        pcall(tool.Activate, tool)
-        -- second activate for multi-hit styles
-        pcall(tool.Activate, tool)
+        local tool = holdWeapon()
+        if tool and Hub.handsAllowed() then pcall(tool.Activate, tool) end
     end
 
-    local comboIdx = 0
-    local function ensureNet()
-        if Hub.netAtk and Hub.netAtk.Parent then return true end
-        local net = findRemote(Config.NetPath)
-        if not net then
-            local mod = ReplicatedStorage:FindFirstChild("Modules")
-            net = mod and mod:FindFirstChild("Net")
-        end
-        if net then
-            Hub.netAtk = net:FindFirstChild("RE/RegisterAttack") or Hub.netAtk
-            Hub.netHit = net:FindFirstChild("RE/RegisterHit") or Hub.netHit
-        end
-        return Hub.netAtk ~= nil
-    end
-
-    local function ensureHitRemote()
-        local h = Hub.hl
-        if h.remote and h.remote.Parent then return h.remote end
-        pcall(Hub.hlSeedFromCapture, "206", h.counter or 16221241, h.key or 8)
-        if h.remote and h.remote.Parent then return h.remote end
-        local remotes = ReplicatedStorage:FindFirstChild("Remotes")
-        if remotes then
-            for _, c in ipairs(remotes:GetChildren()) do
-                if c.Name:match("^%d+$") and (c:IsA("RemoteEvent") or c:IsA("UnreliableRemoteEvent")) then
-                    h.remote = c
-                    h.key = h.key or 8
-                    h.seen = h.key
-                    h.counter = h.counter or 16221241
-                    return c
-                end
-            end
-        end
-        return nil
-    end
-
-    -- Matches your Simple Spy: RegisterAttack(0.5, 1..3) then (1, 4), then Remotes[n](xorStr, counter, part)
+    -- Box burst: one RegisterAttack, then one RegisterHit for every tagged part of the box (up to 6), every frame.
+    -- The real M1 sent two hits per swing in your log, so hitting all parts at once breaks a box faster.
     local function boxBurst(parts)
-        if not parts or #parts == 0 then return end
-        ensureNet()
-        if Hub.fireRegisterAttack then
-            Hub.fireRegisterAttack()
-        elseif Hub.netAtk and Hub.netAtk.Parent then
-            comboIdx = comboIdx + 1
-            local step = ((comboIdx - 1) % 4) + 1
-            if step < 4 then
-                pcall(Hub.netAtk.FireServer, Hub.netAtk, 0.5, step)
-            else
-                pcall(Hub.netAtk.FireServer, Hub.netAtk, 1, 4)
-            end
+        if not (Hub.netAtk and Hub.netAtk.Parent and (Flags.ForgeHit or (Hub.netHit and Hub.netHit.Parent))) then
+            local net = findRemote(Config.NetPath)
+            if not net then return end
+            Hub.netAtk = net:FindFirstChild("RE/RegisterAttack")
+            Hub.netHit = net:FindFirstChild("RE/RegisterHit")
         end
-        local remote = ensureHitRemote()
-        local h = Hub.hl
-        local key = h.key or h.seen or 8
-        local str = Hub.hlEncode(key)
-        local counter = h.counter or 16221241
-        if remote then
-            for i = 1, math.min(#parts, 10) do
-                local part = parts[i]
-                -- exact box format from your log (3 args)
-                pcall(function() remote:FireServer(str, counter, part) end)
-                -- enemy-style fallback if token known
-                if h.token then
-                    pcall(function() remote:FireServer(str, counter, part, {}, nil, h.token) end)
-                end
-            end
-            h.hits = (h.hits or 0) + math.min(#parts, 10)
-        end
-        -- legacy Modules.Net RegisterHit still tried as backup
-        if Hub.netHit and Hub.netHit.Parent then
-            for i = 1, math.min(#parts, 6) do
-                pcall(function() Hub.netHit:FireServer(parts[i], {}, nil, Values.HitToken) end)
-            end
+        if not Hub.netAtk then return end
+        pcall(Hub.netAtk.FireServer, Hub.netAtk, Config.AttackArg, Config.AttackArg2)
+        if Flags.ForgeHit and Hub.hlForgeParts(parts, 6) then return end
+        if not Hub.netHit then return end
+        for i = 1, math.min(#parts, 6) do
+            local a, b, c, d = Config.HitArgs(parts[i])
+            pcall(Hub.netHit.FireServer, Hub.netHit, a, b, c, d)
         end
     end
 
     local function fireHit(part)
-        holdWeaponSilent()
-        ensureNet()
-        if Hub.fireRegisterAttack then
-            Hub.fireRegisterAttack()
-        elseif Hub.netAtk and Hub.netAtk.Parent then
-            pcall(Hub.netAtk.FireServer, Hub.netAtk, 0.5, 1)
-            pcall(Hub.netAtk.FireServer, Hub.netAtk, 1, 4)
-        end
-        local remote = ensureHitRemote()
-        local h = Hub.hl
-        if remote and part then
-            local str = Hub.hlEncode(h.key or h.seen or 8)
-            local counter = h.counter or 16221241
-            pcall(function() remote:FireServer(str, counter, part) end)
-            if h.token then
-                pcall(function() remote:FireServer(str, counter, part, {}, nil, h.token) end)
-            end
-        end
-        if Flags.ForgeHit and Hub.hlForge then pcall(Hub.hlForge, part) end
-        if Hub.netHit and Hub.netHit.Parent then
-            pcall(function() Hub.netHit:FireServer(part, {}, nil, Values.HitToken) end)
-        end
-    end
-
-    -- Hover lock: character never falls between boxes while CandyFarm is on.
-    local hoverBV, hoverBG, lastHoverCF
-    local function ensureHover()
-        local root = getRoot()
-        if not root then return nil end
-        if not hoverBV or hoverBV.Parent ~= root then
-            if hoverBV then pcall(function() hoverBV:Destroy() end) end
-            if hoverBG then pcall(function() hoverBG:Destroy() end) end
-            hoverBV = Instance.new("BodyVelocity")
-            hoverBV.Name = randName()
-            hoverBV.MaxForce = Vector3.new(1e9, 1e9, 1e9)
-            hoverBV.Velocity = Vector3.zero
-            hoverBV.Parent = root
-            hoverBG = Instance.new("BodyGyro")
-            hoverBG.Name = randName()
-            hoverBG.MaxTorque = Vector3.new(1e9, 1e9, 1e9)
-            hoverBG.P = 3e4
-            hoverBG.CFrame = root.CFrame
-            hoverBG.Parent = root
-        end
-        -- PlatformStand blocks melee M1 registration in this game — stay upright so hands land hits
-        local hum = getHum()
-        if hum then
-            pcall(function()
-                hum.PlatformStand = false
-                hum.AutoRotate = false
-            end)
-        end
-        return root
-    end
-    local function clearHover()
-        if hoverBV then pcall(function() hoverBV:Destroy() end) hoverBV = nil end
-        if hoverBG then pcall(function() hoverBG:Destroy() end) hoverBG = nil end
-        local hum = getHum()
-        if hum then pcall(function() hum.PlatformStand = false end) end
-        lastHoverCF = nil
-    end
-    local function lockAt(cf)
-        local root = ensureHover()
-        if not root then return end
-        lastHoverCF = cf
-        root.CFrame = cf
-        root.AssemblyLinearVelocity = Vector3.zero
-        root.AssemblyAngularVelocity = Vector3.zero
-        if hoverBV and hoverBV.Parent then hoverBV.Velocity = Vector3.zero end
-        if hoverBG and hoverBG.Parent then hoverBG.CFrame = cf end
-    end
-    local function flyTo(cf)
-        local root = ensureHover()
-        if not root then return false end
-        if Flags.InstantTP then lockAt(cf) return true end
-        local dest = cf.Position
-        local spd = math.max(Values.LevelSpeed or 250, 80)
-        local t0 = os.clock()
-        local maxT = math.clamp((root.Position - dest).Magnitude / spd, 0.05, 10) + 0.5
-        while Hub.Running and Flags.CandyFarm and os.clock() - t0 < maxT do
-            root = ensureHover()
-            if not root then return false end
-            local pos = root.Position
-            local to = dest - pos
-            local d = to.Magnitude
-            if d < 6 then lockAt(cf) return true end
-            local step = math.min(spd * 0.03, d)
-            lockAt(CFrame.new(pos + to.Unit * step) * (cf - cf.Position))
-            RunService.Heartbeat:Wait()
-        end
-        lockAt(cf)
-        return true
+        pressM1()
+        netAttack(part)
     end
 
     local function candyStep()
-        local root = ensureHover()
-        if not root then
-            RunService.Heartbeat:Wait()
+        local root = getRoot()
+        if not root then sleep(0.5) return end
+        local list = {}
+        if Flags.CandyBoxes then for _, c in ipairs(boxCandidates()) do list[#list + 1] = c end end
+        if Flags.CandyKill then for _, c in ipairs(enemyList()) do list[#list + 1] = c end end
+        -- an enemy close to you wins over a box, otherwise the nearest target of either kind
+        local close = {}
+        for _, c in ipairs(list) do
+            if c.kind == "enemy" and (c.pos - root.Position).Magnitude <= 80 then close[#close + 1] = c end
+        end
+        local pick = pickNearest(close, root.Position, 80) or pickNearest(list, root.Position, Values.CandyRange)
+        if not pick then
+            if Flags.CandyScan and Hub.chestWaypoints then
+                Hub.cwp2 = Hub.cwp2 or Hub.chestWaypoints()
+                if #Hub.cwp2 > 0 then
+                    if C.WpIdx > #Hub.cwp2 then C.WpIdx = 1 end
+                    local dest = Hub.cwp2[C.WpIdx]
+                    C.WpIdx = C.WpIdx + (1)
+                    C.Status = string.format("Nothing loaded, scanning %d/%d", C.WpIdx - 1, #Hub.cwp2)
+                    travel(CFrame.new(dest), function() return Flags.CandyFarm end, Values.ChestSpeed)
+                    sleep(0.35)
+                    return
+                end
+            end
+            C.Status = "No gift box or candy enemy loaded in range"
+            C.Target = "-"
+            sleep(0.5)
             return
         end
-        if lastHoverCF then
-            local y = math.max(root.Position.Y, lastHoverCF.Position.Y)
-            lockAt(CFrame.new(root.Position.X, y, root.Position.Z) * (lastHoverCF - lastHoverCF.Position))
-        end
 
-        local chainT0 = os.clock()
-        while Hub.Running and Flags.CandyFarm and os.clock() - chainT0 < 45 do
-            root = ensureHover()
-            if not root then break end
-
-            local list = {}
-            if Flags.CandyBoxes then for _, c in ipairs(boxCandidates()) do list[#list + 1] = c end end
-            if Flags.CandyKill then for _, c in ipairs(enemyList()) do list[#list + 1] = c end end
-
-            local close = {}
-            for _, c in ipairs(list) do
-                if c.kind == "enemy" and (c.pos - root.Position).Magnitude <= 80 then
-                    close[#close + 1] = c
-                end
-            end
-            local pick = pickNearest(close, root.Position, 80)
-                or pickNearest(list, root.Position, Values.CandyRange or 30000)
-
-            if not pick then
-                if Flags.CandyScan and Hub.chestWaypoints then
-                    Hub.cwp2 = Hub.cwp2 or Hub.chestWaypoints()
-                    if #Hub.cwp2 > 0 then
-                        if C.WpIdx > #Hub.cwp2 then C.WpIdx = 1 end
-                        local dest = Hub.cwp2[C.WpIdx]
-                        C.WpIdx = C.WpIdx + 1
-                        C.Status = string.format("Scanning for boxes %d/%d", C.WpIdx - 1, #Hub.cwp2)
-                        flyTo(CFrame.new(dest + Vector3.new(0, 10, 0)))
-                        return
-                    end
-                end
-                C.Status = "No gift box or candy enemy in range"
-                C.Target = "-"
-                if lastHoverCF then lockAt(lastHoverCF) end
-                RunService.Heartbeat:Wait()
-                return
-            end
-
-            if not pick.model.Parent then
-                C.Body[pick.model] = nil
-                C.Parts[pick.model] = nil
-                RunService.Heartbeat:Wait()
+        local t0, nextAtk, partIdx = os.clock(), 0, 1
+        local second, secondAt = nil, 0
+        C.Target = pick.model.Name
+        C.Status = (pick.kind == "box" and "Breaking " or "Fighting ") .. pick.model.Name
+        local broke = false
+        local lastHum
+        while Hub.Running and Flags.CandyFarm do
+            local r = getRoot()
+            local m = pick.model
+            if not (m.Parent and r) then broke = true break end
+            local target, aim, boxParts
+            if pick.kind == "box" then
+                C.BoxPos, C.BoxAt = pick.pos, os.clock()
+                local parts = hitParts(m)
+                boxParts = parts
+                if #parts == 0 then broke = true break end
+                partIdx = (math.floor((os.clock() - t0) / 0.6) % #parts) + 1
+                target = parts[partIdx]
+                aim = target.Position
             else
-                local aim0 = pick.pos
-                if pick.kind == "enemy" then
-                    local hrp = pick.model:FindFirstChild("HumanoidRootPart")
-                    if hrp then aim0 = hrp.Position end
-                end
-                local h = math.max(Values.CandyHeight or 3, 1)
-                local dist = Values.CandyDistance or 3.5
-                local useH = pick.kind == "box" and 1.5 or h
-                local useD = pick.kind == "box" and 2 or dist
-                local cf0 = Hub.faceFlat(aim0 + Vector3.new(0, useH, useD), aim0, Vector3.zAxis)
-                C.Target = pick.model.Name
-                C.Status = "Moving to " .. pick.model.Name .. " | broken " .. tostring(C.Boxes)
-                if (root.Position - cf0.Position).Magnitude > 10 then
-                    flyTo(cf0)
-                else
-                    lockAt(cf0)
-                end
-
-                if Hub.Running and Flags.CandyFarm and pick.model.Parent then
-                    local t0 = os.clock()
-                    local broke, lastHum = false, nil
-                    while Hub.Running and Flags.CandyFarm do
-                        local r = ensureHover()
-                        local m = pick.model
-                        if not (m and m.Parent and r) then
-                            broke = true
-                            break
-                        end
-                        local aim, boxParts, target
-                        if pick.kind == "box" then
-                            C.BoxPos, C.BoxAt = pick.pos, os.clock()
-                            boxParts = hitParts(m)
-                            if #boxParts == 0 then
-                                broke = true
-                                break
-                            end
-                            aim = (C.Body[m] and C.Body[m].Parent and C.Body[m].Position) or boxParts[1].Position
-                            pick.pos = aim
-                        else
-                            local hum = m:FindFirstChildOfClass("Humanoid")
-                            target = m:FindFirstChild("HumanoidRootPart")
-                            lastHum = hum or lastHum
-                            if not (hum and target and hum.Health > 0) then break end
-                            aim = target.Position
-                        end
-                        local cf = Hub.faceFlat(aim + Vector3.new(0, useH, useD), aim, Vector3.zAxis)
-                        if (r.Position - cf.Position).Magnitude > 12 then
-                            flyTo(cf)
-                        else
-                            lockAt(cf)
-                            if pick.kind == "box" then
-                                holdWeaponSilent(boxParts[1])
-                                boxBurst(boxParts)
-                                C.Status = string.format("Breaking %s (%d) | total %d", m.Name, #boxParts, C.Boxes)
-                            else
-                                holdWeaponSilent(target)
-                                fireHit(target)
-                                C.Status = "Fighting " .. m.Name
-                            end
-                        end
-                        RunService.Heartbeat:Wait()
-                        if pick.kind == "box" and (not m.Parent or #hitParts(m) == 0) then
-                            broke = true
-                            break
-                        end
-                        if os.clock() - t0 > (pick.kind == "box" and 6 or 40) then
-                            if pick.kind == "box" then C.Skip[m] = os.clock() + 8 end
-                            break
-                        end
-                    end
-
-                    if pick.kind == "box" and broke then
-                        C.Boxes = C.Boxes + 1
-                        C.Body[pick.model] = nil
-                        C.Parts[pick.model] = nil
-                        C.Skip[pick.model] = nil
-                        C.Status = "Broken #" .. tostring(C.Boxes) .. " — chaining"
-                    elseif lastHum and lastHum.Health <= 0 then
-                        C.Kills = C.Kills + 1
-                    end
-                end
+                local hum = m:FindFirstChildOfClass("Humanoid")
+                target = m:FindFirstChild("HumanoidRootPart")
+                lastHum = hum or lastHum
+                if not (hum and target and hum.Health > 0) then break end
+                aim = target.Position
             end
-
-            root = getRoot()
-            if root and lastHoverCF then
-                lockAt(CFrame.new(root.Position.X, math.max(root.Position.Y, lastHoverCF.Position.Y), root.Position.Z))
+            local near = Vector3.new(0, Values.CandyHeight, Values.CandyDistance)
+            local cf = Hub.faceFlat(aim + near, aim, Vector3.zAxis)
+            if (r.Position - cf.Position).Magnitude > 150 then
+                travel(cf, function() return Flags.CandyFarm end, Values.LevelSpeed)
+            else
+                r.CFrame = cf
+                r.AssemblyLinearVelocity = Vector3.zero
+                if pick.kind == "box" then
+                    if os.clock() >= nextAtk then
+                        pressM1()
+                        boxBurst(boxParts)
+                        nextAtk = os.clock() + Values.CandyBoxDelay
+                    end
+                elseif os.clock() >= nextAtk then
+                    fireHit(target)
+                    if pick.kind == "enemy" and Flags.CandyMulti then
+                        -- second enemy: re-pick every 0.3 s, nearest other candy enemy within 40 studs of you
+                        if os.clock() - secondAt > 0.3 then
+                            secondAt = os.clock()
+                            second = nil
+                            local bestD = 40
+                            for _, e in ipairs(enemyList()) do
+                                if e.model ~= pick.model then
+                                    local d = (e.pos - r.Position).Magnitude
+                                    if d < bestD then second, bestD = e.model, d end
+                                end
+                            end
+                        end
+                        local h2 = second and second.Parent and second:FindFirstChild("HumanoidRootPart")
+                        if h2 then netAttack(h2) end
+                    end
+                    nextAtk = os.clock()
+                end
             end
             RunService.Heartbeat:Wait()
+            if os.clock() - t0 > 4 and hitsSince(t0) == 0 then
+                C.Status = "No hit confirmations from Remotes.Combo on " .. pick.model.Name
+            end
+            local limit = pick.kind == "box" and 10 or 60
+            if os.clock() - t0 > limit then
+                if pick.kind == "box" then C.Skip[pick.model] = os.clock() + 30 end
+                break
+            end
+        end
+        if pick.kind == "box" then
+            if broke then C.Boxes = C.Boxes + (1) end
+        elseif lastHum and lastHum.Health <= 0 then
+            C.Kills = C.Kills + (1)
         end
     end
 
@@ -6406,17 +6272,14 @@ end)()
             if Flags.CandyFarm then
                 local ok, err = pcall(candyStep)
                 if not ok then
-                    warn("[VoidHub] candy farm error: " .. tostring(err))
-                    sleep(0.25)
+                    Hub.lastErr = "candy farm: " .. tostring(err)
+                    sleep(0.03)
                 end
             else
-                if C.Status ~= "Off" then clearHover() end
                 C.Status = "Off"
-                task.wait(0.12)
             end
             RunService.Heartbeat:Wait()
         end
-        clearHover()
     end)
 
     -- ---- Krampus boss helper ----------------------------------------------------------------------------------
@@ -6544,13 +6407,13 @@ end)()
         local f = Workspace:FindFirstChild("ChristmasGiftBoxes")
         rows["Boxes loaded"](f and #f:GetChildren() or 0)
     end
-end)()
+end)() end
 
 -- Katakuri tab: farms the enemies named in the Cake Prince / Dough King guide, finds and visits drip_mama, and fights
 -- the boss once it is loaded. Enemy names come from the guide you pasted (NOT read from the game): matching is by
 -- lowercase substring against model names in Workspace.Enemies. The shared 500-kill counter and the Conjured Cocoa
 -- count are not readable from here, so progress is only your own kills this session.
-;(function()
+do (function()
     local K = { Status = "Off", Target = "-", Kills = 0 }
     local MODES = {
         ["Cake Land enemies"] = { "cookie crafter", "cake guard", "baking staff", "head baker" },
@@ -6636,8 +6499,8 @@ end)()
             if Flags.KatFarm then
                 local ok, err = pcall(katStep)
                 if not ok then
-                    warn("[VoidHub] katakuri error: " .. tostring(err))
-                    sleep(1)
+                    Hub.lastErr = "katakuri: " .. tostring(err)
+                    sleep(0.03)
                 end
             else
                 K.Status = "Off"
@@ -6712,11 +6575,11 @@ end)()
     t:Section("Katakuri V2 (Dough King)")
     t:Note("Needed for the Mirror Fractal and the Red Key. 1) Farm 10 Conjured Cocoa from Cocoa Warriors and Chocolate Bar Battlers on Chocolate Land (mode 'Conjured Cocoa enemies'). 2) Get a God's Chalice: Elite Pirate drop (2%), Haunted Castle gravestone at night (1%), or chests in a server at least 4 hours old. 3) Bring the chalice and 10 Conjured Cocoa to the Sweet Crafter on Chocolate Land (behind the Door of Time) to craft a Sweet Chalice. 4) Kill 500 Cake Land enemies and keep the chalice safe: do not die, switch teams or leave the server. 5) HOLD the Sweet Chalice and talk to drip_mama yourself; if someone without a chalice talks to her, the normal Cake Prince spawns. 6) Walk through the portal behind her to fight the Dough King.")
     t:Note("Not automated: the drip_mama dialogue choice, crafting, holding the chalice and entering the portal (their remotes and names are not known to me). The enemy and NPC names come from the guide text, so if 'No matching enemy' shows, type the real names in the custom box. Progress counters and your Conjured Cocoa count are not read.")
-end)()
+end)() end
 
 -- Bring enemies: moves nearby enemy root parts under you. Client side; it only sticks if your client owns the
 -- enemy's physics (UNVERIFIED). SimulationRadius is raised when the executor allows it.
-;(function()
+do (function()
     function Hub.bringEnemies()
         local root = getRoot()
         local folder = Workspace:FindFirstChild(Config.EnemyFolder)
@@ -6741,7 +6604,7 @@ end)()
         end
         return n
     end
-end)()
+end)() end
 
 -- ---- Stats ------------------------------------------------------------
 -- RECALLED, UNVERIFIED: CommF_:InvokeServer("AddPoint", statName, amount) and an unspent-points value under
@@ -6750,7 +6613,7 @@ Config.StatNames = { Melee = "Melee", Fruit = "Demon Fruit", Defense = "Defense"
 Config.StatOrder = { "Melee", "Fruit", "Defense", "Sword", "Gun" }
 Config.StatPointsNames = { "Points", "StatPoints", "AvailablePoints" }
 
--- Pure: split `points` between stats by weight (largest remainder: nothing left over, nothing negative).
+-- Pure: split 'points' between stats by weight (largest remainder: nothing left over, nothing negative).
 function Hub.splitPoints(points, weights, order)
     local total = 0
     for _, n in ipairs(order) do total = total + (math.max(weights[n] or 0, 0)) end
@@ -6781,7 +6644,7 @@ function Hub.splitPoints(points, weights, order)
     return out
 end
 
-;(function()
+do (function()
     local St = { Status = "Off", Last = "-", Fails = 0 }
     local function pointsValue()
         for _, folderName in ipairs({ "Data", "leaderstats" }) do
@@ -6869,7 +6732,7 @@ end
         rows["Unspent points"](pv and fmtNum(pv.Value) or "not found")
         rows["Last result"](St.Last)
     end
-end)()
+end)() end
 
 -- ---- Shop ------------------------------------------------------------------
 -- Item names and the buy call are RECALLED, not captured. CommF_:InvokeServer("BuyItem", name) is a guess;
@@ -6882,7 +6745,7 @@ Config.Shop = {
     { cat = "Accessories", items = { "Black Cape", "Pink Coat", "Tomoe Ring", "Swordsman Hat" } },
 }
 
-;(function()
+do (function()
     local lines, busy, stop = {}, false, false
     local setLog
 
@@ -6991,10 +6854,10 @@ Config.Shop = {
     setLog = t:Block()
     show()
     t:Note("Names and the buy call are recalled, not captured. The reply and your Beli change are shown for each item; an item you already own or cannot afford will say so, or the call is wrong if every reply looks the same. Edit Config.Shop to add or fix names.")
-end)()
+end)() end
 
 -- ---- Codes ----------------------------------------------------------
-;(function()
+do (function()
     local tCodes = Hub.tCodes
     -- Code list from your blox_fruits_codes.txt (December 2026). Expired codes simply return an error text.
     local CODES = {
@@ -7099,7 +6962,7 @@ end)()
     setLog = tCodes:Block()
     show()
     tCodes:Note("Codes: " .. #CODES .. " loaded from your list. EXP codes are 2x for 15 to 30 minutes each and, per your list, their time stacks. The replies are the server's raw answers; this hub does not guess whether a code worked.")
-end)()
+end)() end
 
 -- ---- Settings -------------------------------------------------------
 tSet:Section("Interface")
@@ -7107,7 +6970,7 @@ tSet:Keybind({ text = "Menu key" })
 tSet:Accents()
 tSet:Toggle({ text = "Notifications", flag = "Notifications" })
 tSet:Section("Key")
-;(function()
+do (function()
     local env = (type(getgenv) == "function" and getgenv()) or _G
     local running, expires, status = tSet:Info("Key running for"), tSet:Info("Key expires in"), tSet:Info("Key status")
     local function fmt(sec)
@@ -7148,8 +7011,8 @@ tSet:Section("Key")
                 local n = tonumber(v)
                 if n then
                     local left
-                    if n > 1e12 then left = n / 1000 - os.time()
-                    elseif n > 1e9 then left = n - os.time()
+                    if n > 1000000000000 then left = n / 1000 - os.time()
+                    elseif n > 1000000000 then left = n - os.time()
                     else left = n - (os.time() - info.at) end
                     if left > 3153600000 then expires("Lifetime") else expires(left > 0 and fmt(left) or "Expired") end
                     status("Valid (" .. tostring(k) .. ")")
@@ -7167,7 +7030,7 @@ tSet:Section("Key")
             task.wait(1)
         end
     end)
-end)()
+end)() end
 tSet:Section("Saved settings")
 tSet:Button({
     text = "Save settings now",
@@ -7211,17 +7074,6 @@ function Hub.Unload()
     pcall(restoreLighting)
     pcall(restoreNoclip)
     pcall(restoreExtras)
-    pcall(function()
-        local hum = getHum()
-        if hum then hum.PlatformStand = false end
-        local r = getRoot()
-        if r then
-            for _, n in ipairs({ "BodyVelocity", "BodyGyro", "BodyPosition" }) do
-                local o = r:FindFirstChildOfClass(n)
-                if o then o:Destroy() end
-            end
-        end
-    end)
     pcall(function()
         local hum = getHum()
         if hum then
@@ -7275,7 +7127,7 @@ end)
 ----------------------------------------------------------------------
 -- Header buttons, tab search, credits and key gate
 ----------------------------------------------------------------------
-;(function()
+do (function()
     Hub.settingsBtn.MouseButton1Click:Connect(function() selectTab(tSet) end)
 
     local searchBox = Hub.searchBox
@@ -7328,7 +7180,7 @@ end)
             Hub.applyIcon(pic, nil, "rbxassetid://103672260889411")
         end
         create("TextLabel", {
-            Size = UDim2.new(1, -170, 0, 20), Position = UDim2.fromOffset(54, 10), BackgroundTransparency = 1, Text = "REILY_DOODLES",
+            Size = UDim2.new(1, -170, 0, 20), Position = UDim2.fromOffset(54, 10), BackgroundTransparency = 1, Text = "Darshith",
             TextColor3 = Theme.Text, Font = Enum.Font.GothamBold, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 83,
         }, row)
         create("TextLabel", {
@@ -7386,6 +7238,26 @@ end)
     -- Update log, shown on every load. Reopen it from Settings > "Show update log".
     Hub.UpdateLog = {
         { "What's new", {
+            "Version 1.1.4: the script now loads from the Void Hub API and reads its settings (attack arguments, mob database, announcement) from it. The Info tab shows the API state. If the API is offline the built-in defaults are used.",
+            "Fixed the farm standing above the enemy doing nothing: the game rejected a weapon equipped by the script (LocalEquippedWeaponPointer error), so no swing ever reached the server. The weapon is now equipped by pressing its hotbar number, like a player (switch: Equip like the game). While the hit call is not learned the script swings once every few seconds; once learned the hands stay still.",
+            "Fixed buttons not clicking and toggles switching themselves off: the hit-learning click used to land on the middle of the screen, which is where the Void Hub window sits. Synthetic clicks now avoid the Void Hub window and launcher, and the held tool is swung without the mouse.",
+            "The script now starts with --!nocheck and --!nolint so editors and obfuscators do not flag Roblox type warnings, and the unknown global syn is read safely.",
+            "Farm loops no longer pause or print when something errors: the farm keeps going on the next frame. The last error text shows in the Combat tab Hit relay status.",
+            "Quest cancel fixed: a quest is only cancelled when the server refuses a new one (an old quest taken before the script loaded blocks it), at most twice, then the new one is taken. A quest you are working on is never cancelled. The cancel call is recalled and unverified.",
+            "Hand movement removed: the hands never swing or click on their own now. Hit one enemy or box by hand once so the hit call is learned (the status row says WAITING until then). The old behaviour is the Allow hand swing fallback switch.",
+            "Fixed the attack stopping after the first damage: the relay no longer throws away its working key between two enemies, remembers the key that worked, and only asks the game for a fresh hit call when the same target takes no damage for 2.5 s.",
+            "Hands stay completely still once the hit call is learned (new switch: Allow hand swing fallback, off by default). The old 4 second refresh click is gone. New experimental slider Counter step per hit.",
+            "Fixed the hit relay for the new game build: the game now keeps its hit remote (a number like 288) parented to nil, and the relay used to treat that as removed and never attack. It now accepts nil-parented remotes.",
+            "Hit relay status now says WHY hits stop (no hook, nothing learned, remote removed, too far from the target, no token, wrong key). More hits per burst (default 10, up to 20).",
+            "The hit relay refreshes its learned call every 4 seconds with one quick click (slider in the Combat tab, 0 = off) so the game never sees a stale call. Raid and Nearest farms use exactly the same attack and loop as Level farm.",
+            "Fixed attacks stopping in the middle of a farm: when the game changes its hit call, the relay now relearns within about 2 seconds, probes keys 2x faster, and sends 6 hits per burst with a shorter delay.",
+            "Hands stay still: once the hit relay lands damage, no click or tool swing is used at all. They only come back as a short fallback when the relay stops working. Raid, Nearest, Materials and Candy farms use the same rules.",
+            "Mob database level farm stays with the enemies around the database position and waits there for respawns instead of flying back and forth.",
+            "Faster and smoother attacks: the backup click no longer teleports you when you are already in reach, the camera turns only when it looks away, and click and swing speed went up.",
+            "Candy farm: the real swing keeps running until the relay proves it breaks boxes, and the hit key is no longer changed while the game's own key is fresh.",
+            "Level farm now always uses your real level from the game. The Manual level slider is only a fallback (a leftover manual level could send you to the wrong island).",
+            "Version 1.1.3: farm safety net. If the hit relay has not proven that it lands damage, the farm also clicks for real (like before) until the relay works, so auto farm never stops.",
+            "Hit relay now hooks the game two ways (the same way Void Spy sees calls), so it also learns on executors where one way fails. The status row shows which hooks are on.",
             "Version 1.1.2: Happy New Year from the Void Hub Limited Team!",
             "New Hit relay: every farm now sends its hits by remote, on any body part of the enemy, with no swinging hands, no clicking and no camera movement.",
             "The relay learns the game's hit call by itself. It sends a few real clicks at the start, then stops. You can also hit something once by hand.",
@@ -7406,7 +7278,7 @@ end)
         } },
         { "Good to know", {
             "Open Settings any time to see this list again with Show update log.",
-            "Credits: REILY_DOODLES, Script Developer. XRAVAN, Managing Director.",
+            "Credits: Darshith, Script Developer. XRAVAN, Managing Director.",
             "Questions or ideas? Join our Discord: https://discord.gg/EhMmF5Yafe",
         } },
     }
@@ -7478,6 +7350,41 @@ end)
             notify("VOID HUB", "We would love to connect with our players. Join our Discord: https://discord.gg/EhMmF5Yafe", "good")
         end
     end)
+    -- Void Hub API (your Render service): config.json carries the attack arguments, the mob database, the latest version and an
+    -- announcement. Anything missing or invalid is ignored and the built-in defaults stay, so an offline API never breaks the script.
+    Hub.API = "https://blox-fruits-api-blji.onrender.com"
+    function Hub.apiLoad()
+        local function show(text) if Hub.infoRows and Hub.infoRows["API"] then Hub.infoRows["API"](text) end end
+        show("connecting...")
+        local body = httpGet(Hub.API .. "/config.json")
+        if not body then show("offline (built-in defaults)") return end
+        local okJ, cfg = pcall(HttpService.JSONDecode, HttpService, body)
+        if not okJ or type(cfg) ~= "table" then show("bad config.json (built-in defaults)") return end
+        local applied = {}
+        if type(cfg.attack) == "table" and tonumber(cfg.attack.arg1) and tonumber(cfg.attack.arg2) then
+            Config.AttackArg, Config.AttackArg2 = tonumber(cfg.attack.arg1), tonumber(cfg.attack.arg2)
+            applied[#applied + 1] = "attack args"
+        end
+        if type(cfg.mobDatabase) == "table" and #cfg.mobDatabase > 0 then
+            local good = {}
+            for _, e in ipairs(cfg.mobDatabase) do
+                if type(e) == "table" and tonumber(e.Level) and type(e.Name) == "string" and type(e.Quest) == "string"
+                    and type(e.MobLocation) == "string" and type(e.QuestGiverLocation) == "string" and tonumber(e.QuestOrder) then
+                    good[#good + 1] = { Level = tonumber(e.Level), Name = e.Name, Quest = e.Quest, MobLocation = e.MobLocation,
+                        QuestGiverLocation = e.QuestGiverLocation, QuestOrder = tonumber(e.QuestOrder) }
+                end
+            end
+            if #good == #cfg.mobDatabase then
+                Config.MobDatabase = good
+                Farm.Memory = nil
+                applied[#applied + 1] = "mob database (" .. #good .. " rows)"
+            end
+        end
+        local ver = type(cfg.version) == "string" and cfg.version or "?"
+        show("connected, API version " .. ver .. (#applied > 0 and (", applied: " .. table.concat(applied, ", ")) or ""))
+        if type(cfg.announcement) == "string" and cfg.announcement ~= "" then notify("Void Hub", cfg.announcement:sub(1, 160), "good") end
+    end
+    task.defer(function() pcall(Hub.apiLoad) end)
     task.defer(function() pcall(Hub.showUpdateLog) end)
     -- Flashing update banner, once per day (date kept in a small file; falls back to once per session)
     task.defer(function()
@@ -7514,7 +7421,7 @@ end)
         end
         label("SCRIPT UPDATED  v" .. Hub.Version, 8, 26, 20, Theme.Accent, Enum.Font.GothamBlack)
         local ny = label("HAPPY NEW YEAR!", 36, 40, 32, GOLD, Enum.Font.GothamBlack)
-        label("New: faster remote hits for every farm, fixed Candy farm", 82, 20, 13, Theme.Text, Enum.Font.GothamMedium)
+        label("New: auto farm safety net + stronger hit hooks", 82, 20, 13, Theme.Text, Enum.Font.GothamMedium)
         label("From the Void Hub Limited Team", 108, 20, 13, PINK, Enum.Font.GothamBold)
         label("(click to close)", 134, 16, 10, Theme.Sub, Enum.Font.Gotham)
         local alive = true
@@ -7539,8 +7446,7 @@ end)
         end
         pcall(function() banner:Destroy() end)
     end)
-end)()
+end)() end
 selectTab(tInfo)
 safe(refreshInfo)
-setWindowOpen(true)
 notify("Void Hub loaded", "Press " .. ToggleKey.Name .. " or the V button to show or hide the menu.", "good")
