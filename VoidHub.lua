@@ -475,21 +475,28 @@ if not (function()
         discLabel.TextSize = 13
         discLabel.TextColor3 = Color3.new(1, 1, 1)
         discLabel.TextXAlignment = Enum.TextXAlignment.Left
-        discLabel.Text = "Join our Discord  -  discord.gg/EhMmF5Yafe"
+        discLabel.Text = "JOIN DISCORD FOR FREE KEYS  -  discord.gg/EhMmF5Yafe"
+        discLabel.TextSize = 12
         discLabel.Parent = discBtn
         discBtn.MouseButton1Click:Connect(function()
             local ok = type(setclipboard) == "function" and pcall(setclipboard, DISCORD_LINK)
             discLabel.Text = ok and "Invite copied! Paste it in your browser" or DISCORD_LINK
             task.delay(2.5, function()
-                if discLabel.Parent then discLabel.Text = "Join our Discord  -  discord.gg/EhMmF5Yafe" end
+                if discLabel.Parent then discLabel.Text = "JOIN DISCORD FOR FREE KEYS  -  discord.gg/EhMmF5Yafe" end
             end)
         end)
+        local discScale = Instance.new("UIScale")
+        discScale.Parent = discBtn
         task.spawn(function()
             while screen.Parent do
                 if discBtn.Visible then
+                    tw(discScale, si(0.8), { Scale = 1.04 })
+                    tw(discBtn, si(0.8), { BackgroundColor3 = Color3.fromRGB(120, 132, 255) })
                     local a = tw(discStroke, si(0.8), { Transparency = 0.75, Thickness = 3 })
                     a.Completed:Wait()
                     if not screen.Parent then break end
+                    tw(discScale, si(0.8), { Scale = 1 })
+                    tw(discBtn, si(0.8), { BackgroundColor3 = BLURPLE })
                     local b = tw(discStroke, si(0.8), { Transparency = 0.1, Thickness = 1.5 })
                     b.Completed:Wait()
                 else
@@ -792,7 +799,7 @@ for _, key in ipairs({ "__VOIDHUB", "__BFHUB" }) do
     end
 end
 
-local Hub = { Running = true, Unlocked = true, IconImage = "rbxassetid://81574000840373", Name = "Void Hub", Version = "1.1.4" }
+local Hub = { Running = true, Unlocked = true, IconImage = "rbxassetid://81574000840373", Name = "Void Hub", Version = "1.1.5" }
 function Hub.applyIcon(img, onFail, source)
     -- Try the asset id, then the Roblox thumbnail of the same asset; call onFail if neither loads.
     local main = source or Hub.IconImage
@@ -1097,12 +1104,12 @@ local Flags = {
     LevelFarm = false, AutoQuest = true, CancelWrongQuest = true, ChestFarm = false, Teleporting = false,
     NearestFarm = false, FruitSniper = false, FruitAutoStore = true, FruitAutoHop = false, BringFruit = false,
     AutoBuso = false, AutoKen = false, WalkOnWater = false, WhiteScreen = false, NoFog = false, PerfMode = false,
-    MobDB = true, NativeClick = false, ForgeHit = true, HandsFallback = false, GameEquip = true, NetAttack = true, AutoFish = false, CodesReset = false, AutoStats = false, DungeonFarm = false, DungeonCards = false, DungeonAutoEnter = false, ChatSpam = false, CandyFarm = false, CandyBoxes = true, CandyKill = true, CandyAnyEnemy = false, CandyStyle = true, CandyMulti = false, CandyScan = false, DungeonCombat = true, KrampusAuto = false, PvpFarm = false, PvpSkipTeam = true, MatFarm = false, RaidCombat = true, RaidAvoidLava = true,
+    MobDB = true, NativeClick = false, ForgeHit = true, HandsFallback = false, GameEquip = true, MultiHit = true, NetAttack = true, AutoFish = false, CodesReset = false, AutoStats = false, DungeonFarm = false, DungeonCards = false, DungeonAutoEnter = false, ChatSpam = false, CandyFarm = false, CandyBoxes = true, CandyKill = true, CandyAnyEnemy = false, CandyStyle = true, CandyMulti = false, CandyScan = false, DungeonCombat = true, KrampusAuto = false, PvpFarm = false, PvpSkipTeam = true, MatFarm = false, RaidCombat = true, RaidAvoidLava = true,
     RaidFarm = false, KatFarm = false,
 }
 
 local Values = {
-    Speed = 50, Jump = 80, FlySpeed = 80, ESPDistance = 5000, ClickDelay = 0.05, NativeDistance = 3, RelayDelay = 0.01, RelayHits = 10, CounterStep = 0,
+    Speed = 50, Jump = 80, FlySpeed = 80, ESPDistance = 5000, ClickDelay = 0.05, NativeDistance = 3, RelayDelay = 0.005, RelayHits = 12, CounterStep = 0,
     LevelSpeed = 150,   -- studs/s, UNCALIBRATED starting guess
     ChestSpeed = 160,   -- studs/s, UNCALIBRATED starting guess
     TeleportSpeed = 150,
@@ -1117,13 +1124,13 @@ local Values = {
     RaidRange = 20000, RaidAvoidRadius = 18, ChestRange = 20000, BringEnemyRange = 400, BringDown = 6,
     MatChoice = "Magma Ore", MatCustom = "", MatRange = 20000,
     KatMode = "Cake Land enemies", KatCustom = "", KatRange = 30000,
-    HitToken = "485e86d2", CandyRange = 30000, CandyDistance = 3.5, CandyBoxDelay = 0, CandyHeight = 6, CandyEnemyNames = "",
+    HitToken = "485e86d2", CandyRange = 30000, CandyDistance = 3.5, CandyBoxDelay = 0, CandyHeight = 8, CandyEnemyNames = "",
     CombatStyle = "", PvpMode = "Nearest", PvpPick = "", PvpIgnore = "", PvpStand = "Above", PvpHeight = 6, PvpDistance = 4, PvpRange = 600,
     FishCastDelay = 2, FishReelDelay = 0.6, FishTimeout = 45,
     FarmRange = 1500, StandMode = "Above", StandDistance = 5, NearestName = "", FruitSpeed = 160, FruitRange = 20000,
     HopAfter = 8, BringRange = 450, KenInterval = 15, PlayerLevel = 0, FarmMethod = "Learned quest (old)", IslandChoice = "", RaidSea = "Sea 1", BossChoice = "",
     CodeInput = "", ShopCategory = "Swords", ShopItem = "", ShopCustom = "", PlayerPick = "", EnemyName = "", Weapon = "", NpcChoice = "", SpawnChoice = "", PlayerName = "",
-    RaidHoverHeight = 22,
+    RaidHoverHeight = 8, MultiRange = 30, MultiExtra = 2,
     RaidDodge = 8,
     RaidDodgeSpeed = 2.2,
 }
@@ -3249,6 +3256,36 @@ function Hub.hlForge(targetHrp)
     h.hits = h.hits + Values.RelayHits
     return true
 end
+-- extra enemies next to the target: same proven key, no key search, never touches the learning state
+function Hub.hlSend(targetHrp, origin)
+    local h = Hub.hl
+    if not (h.ok and h.remote and h.token and h.str and Hub.remoteAlive(h.remote)) then return end
+    local now = os.clock()
+    local c = Hub.multiCache
+    if not c or now - c.at > 0.4 then
+        c = { at = now, list = {} }
+        local folder = workspace:FindFirstChild("Enemies")
+        if folder then
+            for _, m in ipairs(folder:GetChildren()) do
+                local hrp = m:FindFirstChild("HumanoidRootPart")
+                local hum = m:FindFirstChildOfClass("Humanoid")
+                if hrp and hum and hum.Health > 0 then c.list[#c.list + 1] = { hrp = hrp, hum = hum } end
+            end
+        end
+        Hub.multiCache = c
+    end
+    local sent = 0
+    local per = math.max(1, math.floor(Values.RelayHits / 2))
+    for _, e in ipairs(c.list) do
+        if sent >= Values.MultiExtra then break end
+        if e.hrp ~= targetHrp and e.hrp.Parent and e.hum.Health > 0 and (e.hrp.Position - origin).Magnitude <= Values.MultiRange then
+            for _ = 1, per do
+                pcall(h.remote.FireServer, h.remote, h.str, h.counter, e.hrp, h.empty or {}, nil, h.token)
+            end
+            sent = sent + 1
+        end
+    end
+end
 -- hits for things without a Humanoid (gift boxes, ropes): current key, no search
 function Hub.hlForgeParts(parts, limit)
     local h = Hub.hl
@@ -3490,6 +3527,7 @@ local function attack(targetHrp)
     elseif Flags.NetAttack and targetHrp then
         local okA, errA = pcall(netAttack, targetHrp)
         if not okA then Hub.lastErr = "attack: " .. tostring(errA) end
+        if Flags.MultiHit then pcall(Hub.hlSend, targetHrp, targetHrp.Position) end
         -- relay not proven yet: also click for real (stands next to the enemy), so the farm works like before
         if Flags.ForgeHit and Hub.handsAllowed() then pcall(Hub.nativeClick, targetHrp) end
     end
@@ -5010,7 +5048,7 @@ tRaid:Toggle({
     desc = "Hard-lock hover + side dodge on nearest loaded enemy",
     onChange = exclusive("RaidFarm"),
 })
-tRaid:Slider({ text = "Hover height", key = "RaidHoverHeight", min = 10, max = 45, step = 1, suffix = " studs" })
+tRaid:Slider({ text = "Hover height", key = "RaidHoverHeight", min = 2, max = 45, step = 1, suffix = " studs" })
 tRaid:Slider({ text = "Dodge width", key = "RaidDodge", min = 0, max = 20, step = 1, suffix = " studs" })
 tRaid:Slider({ text = "Dodge speed", key = "RaidDodgeSpeed", min = 0.5, max = 6, step = 0.1 })
 tRaid:Slider({ text = "Attack delay", key = "AttackDelay", min = 0.03, max = 1, step = 0.01, suffix = " s" })
@@ -5112,6 +5150,9 @@ tCombat:Button({ text = "Refresh hit relay status", callback = function() Hub.hl
 tCombat:Slider({ text = "Relay delay between hit bursts", key = "RelayDelay", min = 0.01, max = 0.3, step = 0.01, suffix = " s" })
 tCombat:Slider({ text = "Relay hits per burst", key = "RelayHits", min = 1, max = 20, step = 1 })
 tCombat:Toggle({ text = "Allow hand swing fallback", flag = "HandsFallback", desc = "Off (default) = no continuous swinging; Void Hub only swings once every few seconds while it learns the hit call. On = also swing for real whenever hits do not land" })
+tCombat:Toggle({ text = "Hit nearby enemies too", flag = "MultiHit", desc = "Level, Nearest, Raid: also sends hits to the closest extra enemies using the proven hit call" })
+tCombat:Slider({ text = "Extra enemies per frame", key = "MultiExtra", min = 1, max = 5, step = 1 })
+tCombat:Slider({ text = "Extra enemy range", key = "MultiRange", min = 5, max = 60, step = 1, suffix = " studs" })
 tCombat:Toggle({ text = "Equip like the game (hotbar key)", flag = "GameEquip", desc = "The game's combat code rejects tools equipped by a script. On = press the hotbar number to equip the weapon, like a player" })
 tCombat:Slider({ text = "Counter step per hit (experimental, 0 = off)", key = "CounterStep", min = 0, max = 10, step = 1 })
 tCombat:Toggle({ text = "Native click attack (fallback, moves camera)", flag = "NativeClick", desc = "Farms face the enemy and send a real click, so the game fires its own valid hit call. Replaces Net attack while on" })
@@ -6115,13 +6156,13 @@ do (function()
             lastEquip = os.clock()
             local bp = LocalPlayer:FindFirstChildOfClass("Backpack")
             local pick = bp and bp:FindFirstChild(want)
-            if pick and pick:IsA("Tool") then hum:EquipTool(pick) end
+            if pick and pick:IsA("Tool") then Hub.gameEquip(hum, pick) end
             tool = ch:FindFirstChildOfClass("Tool")
         elseif not tool and os.clock() - lastEquip > 1.5 then
             lastEquip = os.clock()
             local bp = LocalPlayer:FindFirstChildOfClass("Backpack")
             local pick = bp and bp:FindFirstChildOfClass("Tool")
-            if pick then hum:EquipTool(pick) end
+            if pick then Hub.gameEquip(hum, pick) end
             tool = ch:FindFirstChildOfClass("Tool")
         end
         return tool
@@ -6146,7 +6187,7 @@ do (function()
         end
         if not Hub.netAtk then return end
         pcall(Hub.netAtk.FireServer, Hub.netAtk, Config.AttackArg, Config.AttackArg2)
-        if Flags.ForgeHit and Hub.hlForgeParts(parts, 6) then return end
+        if Flags.ForgeHit and Hub.hlForgeParts(parts, 8) then return end
         if not Hub.netHit then return end
         for i = 1, math.min(#parts, 6) do
             local a, b, c, d = Config.HitArgs(parts[i])
@@ -6186,7 +6227,7 @@ do (function()
             end
             C.Status = "No gift box or candy enemy loaded in range"
             C.Target = "-"
-            sleep(0.5)
+            sleep(0.2)
             return
         end
 
@@ -6206,7 +6247,7 @@ do (function()
                 local parts = hitParts(m)
                 boxParts = parts
                 if #parts == 0 then broke = true break end
-                partIdx = (math.floor((os.clock() - t0) / 0.6) % #parts) + 1
+                partIdx = (math.floor((os.clock() - t0) / 0.15) % #parts) + 1
                 target = parts[partIdx]
                 aim = target.Position
             else
@@ -7238,6 +7279,7 @@ do (function()
     -- Update log, shown on every load. Reopen it from Settings > "Show update log".
     Hub.UpdateLog = {
         { "What's new", {
+            "Version 1.1.5: faster hits (12 per burst, 5 ms gap), hover height now 8 studs by default for Level, Nearest, Raid and Candy, and extra enemies next to your target are hit at the same time (Combat tab: Hit nearby enemies too). Candy farm rescans faster, rotates box parts faster, and equips the weapon like the game. The key window has a pulsing JOIN DISCORD FOR FREE KEYS button.",
             "Version 1.1.4: the script now loads from the Void Hub API and reads its settings (attack arguments, mob database, announcement) from it. The Info tab shows the API state. If the API is offline the built-in defaults are used.",
             "Fixed the farm standing above the enemy doing nothing: the game rejected a weapon equipped by the script (LocalEquippedWeaponPointer error), so no swing ever reached the server. The weapon is now equipped by pressing its hotbar number, like a player (switch: Equip like the game). While the hit call is not learned the script swings once every few seconds; once learned the hands stay still.",
             "Fixed buttons not clicking and toggles switching themselves off: the hit-learning click used to land on the middle of the screen, which is where the Void Hub window sits. Synthetic clicks now avoid the Void Hub window and launcher, and the held tool is swung without the mouse.",
